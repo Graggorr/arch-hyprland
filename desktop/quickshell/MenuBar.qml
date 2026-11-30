@@ -1082,6 +1082,179 @@ Item {
             }
         }
     }
+    // ── hover tips ─────────────────────────────────────────────────
+    // Resting on an item for a moment drops a small card under it with what
+    // the icon only hints at, plus what its clicks do. App, Window and Go
+    // open their menus on hover instead, and tray icons carry their own tips.
+    readonly property var tipIds: ["logo", "ws", "call", "media", "weather", "status",
+        "notifs", "monitor", "stationflow", "network", "bluetooth", "devices",
+        "sound", "layout", "hub", "clock"]
+    property Item tipItem: null
+    property string tipId: ""
+    function pct(v) { return v < 0 ? "–" : Math.round(v * 100) + "%"; }
+    function hoverTip(item, id) {
+        if (item) {
+            root.tipItem = item;
+            root.tipId = id;
+            tipDelay.restart();
+        } else if (root.tipId === id) {
+            tipDelay.stop();
+            barTip.visible = false;
+            root.tipId = "";
+            root.tipItem = null;
+        }
+    }
+    function hideTip() { tipDelay.stop(); barTip.visible = false; }
+
+    readonly property var monitor: {
+        const ms = Hyprland.monitors.values;
+        for (let i = 0; i < ms.length; i++) if (ms[i].name === root.screenName) return ms[i];
+        return null;
+    }
+    readonly property var btConnected: {
+        const ds = Bluetooth.devices ? Bluetooth.devices.values : [];
+        return ds.filter(d => d.connected).map(d => d.name || d.deviceName || d.address);
+    }
+
+    function tipFor(id) {
+        const L = [];
+        switch (id) {
+        case "logo":
+            L.push("Power", "Click: power menu · Right-click: apps");
+            break;
+        case "ws": {
+            const w = root.monitor ? root.monitor.activeWorkspace : null;
+            if (w) {
+                const n = w.toplevels ? w.toplevels.values.length : 0;
+                L.push("Workspace " + w.name, n === 0 ? "Empty" : n === 1 ? "1 window" : n + " windows");
+            }
+            break;
+        }
+        case "call": {
+            const app = IslandState.callApp;
+            if (!app) break;
+            L.push(app.name + " call · " + IslandState.timerFmt(IslandState.callSecs));
+            if (IslandState.dcInVoice && app.id === "discord" && IslandState.dcChannel !== "")
+                L.push("Channel: " + IslandState.dcChannel
+                       + (IslandState.dcUsers > 0 ? " (" + IslandState.dcUsers + ")" : ""));
+            if (IslandState.callDeafened) L.push("Deafened");
+            else if (IslandState.callMuted) L.push("Muted");
+            L.push("Right-click: mute · Middle-click: show window");
+            break;
+        }
+        case "media": {
+            const p = IslandState.player;
+            if (!p) break;
+            L.push(p.trackTitle || "Unknown track");
+            if (p.trackArtist) L.push(p.trackArtist);
+            if (p.trackAlbum) L.push(p.trackAlbum);
+            const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+            const pos = p.positionSupported && p.length > 0 ? fmt(p.position) + " / " + fmt(p.length) : "";
+            L.push((p.identity || "Player") + (pos !== "" ? " · " + pos : ""));
+            L.push("Middle-click: play / pause");
+            break;
+        }
+        case "weather":
+            L.push((IslandState.wxArea || "Weather") + " · " + IslandState.wxTemp + "°"
+                   + (IslandState.wxFeels !== "" ? " (feels " + IslandState.wxFeels + "°)" : ""));
+            if (IslandState.wxDesc !== "") L.push(IslandState.wxDesc);
+            if (IslandState.wxHumidity !== "" || IslandState.wxWind !== "")
+                L.push([IslandState.wxHumidity !== "" ? "Humidity " + IslandState.wxHumidity : "",
+                        IslandState.wxWind !== "" ? "Wind " + IslandState.wxWind : ""].filter(s => s).join(" · "));
+            if (IslandState.wxSunrise !== "")
+                L.push("Sunrise " + IslandState.wxSunrise + " · Sunset " + IslandState.wxSunset);
+            if (IslandState.wxStale) L.push("Updated " + IslandState.wxAgeMins + " min ago");
+            break;
+        case "status":
+            if (IslandState.micInUse) L.push("● Microphone in use");
+            if (IslandState.videoInUse) L.push("● Camera or screen capture in use");
+            break;
+        case "notifs":
+            if (IslandState.dnd) L.push("Silent mode on", "Notifications are held back");
+            if (IslandState.unreadCount > 0)
+                L.push(IslandState.unreadCount + (IslandState.unreadCount === 1 ? " unread notification" : " unread notifications"));
+            L.push("Click: notification list");
+            break;
+        case "monitor":
+            L.push("CPU  " + root.pct(IslandState.cpuLoad),
+                   "RAM  " + root.pct(IslandState.memLoad));
+            if (IslandState.gpuLoad >= 0) L.push("GPU  " + root.pct(IslandState.gpuLoad));
+            L.push("Click: system monitor");
+            break;
+        case "stationflow":
+            L.push("Power station · " + (IslandState.stationPct >= 0 ? IslandState.stationPct + "%" : "–"));
+            L.push("In   " + Math.round(IslandState.stationIn) + " W", "Out  " + Math.round(IslandState.stationOut) + " W");
+            if (IslandState.stationRuntime !== "") L.push("Runtime " + IslandState.stationRuntime);
+            if (IslandState.stationOnBattery) L.push("On battery");
+            else if (IslandState.stationCharging) L.push("Charging");
+            if (IslandState.stationReconnecting) L.push("Reconnecting…");
+            break;
+        case "network":
+            L.push(IslandState.netKind === "vpn" ? "VPN: " + IslandState.netName : IslandState.netName);
+            if (IslandState.netVia !== "") L.push("via " + IslandState.netVia);
+            L.push("Click: network · Right-click: next profile");
+            break;
+        case "bluetooth":
+            if (!root.btOn) L.push("Bluetooth off");
+            else if (root.btConnected.length === 0) L.push("Bluetooth on", "No devices connected");
+            else { L.push("Bluetooth"); for (const n of root.btConnected) L.push("● " + n); }
+            L.push("Click: devices · Right-click: turn " + (root.btOn ? "off" : "on"));
+            break;
+        case "devices":
+            for (const d of root.barDevices)
+                L.push(d.name + "  " + root.pct(d.pct) + (d.charging ? " ⚡" : ""));
+            break;
+        case "sound": {
+            if (!root.audio) break;
+            const name = root.sink ? (root.sink.description || root.sink.nickname || root.sink.name) : "Output";
+            L.push(name, root.audio.muted ? "Muted" : "Volume " + Math.round(root.audio.volume * 100) + "%");
+            L.push("Scroll: volume · Right-click: mute");
+            break;
+        }
+        case "layout":
+            L.push(IslandState.layoutName, "Click or Ctrl+Shift: switch");
+            break;
+        case "hub":
+            L.push("Control Center");
+            break;
+        case "clock":
+            L.push(Qt.formatDateTime(clk.date, "dddd, d MMMM yyyy"),
+                   "Click: calendar");
+            break;
+        }
+        return L.join("\n");
+    }
+
+    Tooltip {
+        id: barTip
+        theme: root.theme
+        body: root.tipId !== "" ? root.tipFor(root.tipId) : ""
+        fillColor: Qt.rgba(root.theme.islandBg.r, root.theme.islandBg.g,
+                           root.theme.islandBg.b, IslandState.cfg.islandOpacity)
+        textColor: root.theme.fg
+        borderColor: Qt.alpha(root.theme.accent, 0.28)
+        anchor.item: root.tipItem
+        anchor.rect.y: root.tipItem ? root.tipItem.height + (root.band - root.tipItem.height) / 2 + 4 : 0
+        anchor.rect.x: root.tipItem ? root.tipItem.width / 2 - barTip.implicitWidth / 2 : 0
+        onBodyChanged: if (body === "") visible = false
+    }
+    Timer {
+        id: tipDelay
+        interval: 450
+        onTriggered: if (root.tipItem && !root.inSurface && !dropdown.open
+                         && !(IslandState.tool !== "" && IslandState.toolScreen === root.screenName)
+                         && barTip.body !== "") barTip.visible = true
+    }
+    // A click that opens a panel or a menu takes the tip down with it.
+    Connections {
+        target: IslandState
+        function onToolChanged() { root.hideTip(); }
+    }
+    Connections {
+        target: dropdown
+        function onOpenChanged() { if (dropdown.open) root.hideTip(); }
+    }
+
     // Whether an item has anything to show right now. Decided here, not by
     // reading the item's own visible: an item inside a hidden Loader reads
     // as hidden too, so that check latches every slot off for good.
@@ -1144,6 +1317,10 @@ Item {
                 // takes no room: Row only skips children that are invisible.
                 visible: root.present(modelData)
                 sourceComponent: root.comp(modelData)
+                HoverHandler {
+                    enabled: !root.inSurface && root.tipIds.indexOf(parent.modelData) >= 0
+                    onHoveredChanged: root.hoverTip(hovered ? parent : null, parent.modelData)
+                }
             }
         }
     }
@@ -1163,6 +1340,10 @@ Item {
                 // takes no room: Row only skips children that are invisible.
                 visible: root.present(modelData)
                 sourceComponent: root.comp(modelData)
+                HoverHandler {
+                    enabled: !root.inSurface && root.tipIds.indexOf(parent.modelData) >= 0
+                    onHoveredChanged: root.hoverTip(hovered ? parent : null, parent.modelData)
+                }
             }
         }
     }
