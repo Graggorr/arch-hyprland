@@ -1,6 +1,9 @@
 #!/bin/bash
 
 PKG_BASE=(
+    base-devel
+    gtk4
+    gtksourceview5
     hyprland
     hypridle
     hyprlock

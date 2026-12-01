@@ -44,17 +44,26 @@ Item {
     function loadDetail(item) {
         detailItem = item;
         detailInfo = null;
-        detProc.command = [root.home + "/.local/bin/calendar-agenda", "detail",
-                           item.collection, item.uid];
-        detProc.running = true;
+        root.runLatest(detProc, [root.home + "/.local/bin/calendar-agenda", "detail",
+                                 item.collection, item.uid]);
+    }
+    function runLatest(proc, cmd) {
+        if (proc.running) { proc.next = cmd; return; }
+        proc.command = cmd;
+        proc.running = true;
     }
     function closeDetail() { detailItem = null; detailInfo = null; }
     readonly property bool detailOpen: detailItem !== null
 
     Process {
         id: detProc
+        // A running Process ignores running = true: the newest request waits
+        // here and runs on exit, so the last one always lands.
+        property var next: null
+        onExited: if (next) { command = next; next = null; running = true; }
         stdout: StdioCollector {
             onStreamFinished: {
+                if (detProc.next) return;
                 try {
                     const j = JSON.parse(this.text.trim());
                     root.detailInfo = j.error ? null : j;
@@ -70,12 +79,10 @@ Item {
         agendaLoading = true;
         detailItem = null;
         detailInfo = null;
-        dayProc.command = [root.home + "/.local/bin/calendar-agenda", "day", iso];
-        dayProc.running = true;
+        root.runLatest(dayProc, [root.home + "/.local/bin/calendar-agenda", "day", iso]);
     }
     function loadMonth(y, m) {
-        monthProc.command = [root.home + "/.local/bin/calendar-agenda", "month", "" + y, "" + m];
-        monthProc.running = true;
+        root.runLatest(monthProc, [root.home + "/.local/bin/calendar-agenda", "month", "" + y, "" + m]);
     }
     function loadCalendars() {
         calProc.command = [root.home + "/.local/bin/calendar-agenda", "calendars"];
@@ -88,8 +95,13 @@ Item {
 
     Process {
         id: dayProc
+        // A running Process ignores running = true: the newest request waits
+        // here and runs on exit, so the last one always lands.
+        property var next: null
+        onExited: if (next) { command = next; next = null; running = true; }
         stdout: StdioCollector {
             onStreamFinished: {
+                if (dayProc.next) return;
                 root.agendaLoading = false;
                 try {
                     const j = JSON.parse(this.text.trim());
@@ -102,8 +114,13 @@ Item {
 
     Process {
         id: monthProc
+        // A running Process ignores running = true: the newest request waits
+        // here and runs on exit, so the last one always lands.
+        property var next: null
+        onExited: if (next) { command = next; next = null; running = true; }
         stdout: StdioCollector {
             onStreamFinished: {
+                if (monthProc.next) return;
                 try {
                     const j = JSON.parse(this.text.trim());
                     root.marks = j.days || ({});

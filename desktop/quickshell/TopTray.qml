@@ -113,7 +113,7 @@ Rectangle {
                         else if (root.flat && e.button === Qt.LeftButton && it.menu)
                             root.menuAt(it, slot);
                         else if (e.button === Qt.RightButton || it.onlyMenu)
-                            IslandState.openTrayItem(it.id, root.screenName, root.flat);
+                            IslandState.openTrayItem(it, root.screenName, root.flat);
                         else it.activate();
                     }
                     onWheel: (e) => slot.modelData.scroll(e.angleDelta.y, false)

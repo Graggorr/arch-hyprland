@@ -22,6 +22,9 @@ Item {
 
     property var theme
     property bool edit: false
+    // Every monitor's card owns a hub; only the one actually showing polls,
+    // or opening the card on one screen runs every script once per monitor.
+    property bool active: IslandState.cardOpen
 
     // ── grid metrics ──────────────────────────────────────────────
     readonly property int columns: IslandState.cfg.ccColumns
@@ -435,7 +438,7 @@ Item {
         interval: 600000
         // cardOpen, not tool === "hub": the grid stays visible under a
         // stacked panel, so its readings should not freeze there.
-        running: !root.edit && IslandState.cardOpen
+        running: !root.edit && root.active
         repeat: true
         onTriggered: updProc.running = true
     }
@@ -1495,7 +1498,7 @@ Item {
                 interval: 1000
                 repeat: true
                 triggeredOnStart: true
-                running: !root.edit && IslandState.cardOpen && mTile.wantProg
+                running: !root.edit && root.active && mTile.wantProg
                 onTriggered: mTile.pos = mTile.player ? mTile.player.position : 0
             }
             readonly property real prog:
@@ -1751,7 +1754,7 @@ Item {
                 interval: 300000
                 repeat: true
                 triggeredOnStart: true
-                running: !root.edit && IslandState.cardOpen
+                running: !root.edit && root.active
                 onTriggered: calTile.reloadAgenda()
             }
 
@@ -2031,7 +2034,7 @@ Item {
                 interval: 60000
                 repeat: true
                 triggeredOnStart: true
-                running: !root.edit && IslandState.cardOpen
+                running: !root.edit && root.active
                 onTriggered: noProc.running = true
             }
 
@@ -2233,7 +2236,7 @@ Item {
                 interval: 4000
                 repeat: true
                 triggeredOnStart: true
-                running: !root.edit && IslandState.cardOpen
+                running: !root.edit && root.active
                 onTriggered: {
                     syCpu.running = true;
                     syMem.running = true;

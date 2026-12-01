@@ -19,7 +19,8 @@ itself up for your monitors.
 </table>
 
 **What you get:** Brave, Telegram, Discord, Spotify, Claude Desktop, VLC,
-a file manager, screenshots (Flameshot) and screen recording (GPU Screen
+a file manager, the [Rune](https://github.com/Graggorr/Rune) text editor,
+screenshots (Flameshot) and screen recording (GPU Screen
 Recorder), plus Steam with gamemode and LibreOffice with printing, both
 optional.
 

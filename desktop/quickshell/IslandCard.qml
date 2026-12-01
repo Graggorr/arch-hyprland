@@ -493,6 +493,7 @@ PopupWindow {
                         width: root.toolWidth
                         height: Math.max(root.viewHeight, preferredHeight)
                         theme: root.theme
+                        active: root.openHere && !root.faceUp
                     }
                 }
 
@@ -523,7 +524,16 @@ PopupWindow {
                         width: faceFlick.width
                         height: faceFlick.contentHeight
                         active: root.faceUp
-                        source: root.faceInfo ? root.faceInfo.face : ""
+                        // The theme goes in as an initial property: handed
+                        // over in onLoaded it arrives after the tool's
+                        // delegates have already evaluated against undefined.
+                        readonly property string want: root.faceInfo ? root.faceInfo.face : ""
+                        function apply() {
+                            if (want === "") source = "";
+                            else setSource(want, { theme: root.theme });
+                        }
+                        onWantChanged: apply()
+                        Component.onCompleted: apply()
                         onLoaded: {
                             if (!item) return;
                             item.theme = root.theme;
@@ -811,13 +821,18 @@ PopupWindow {
                         height: panelWin.panelContent
                         transform: Translate { y: panelWin.swapShift }
 
-                        source: root.panelUp ? root.toolFile(IslandState.tool) : ""
+                        // The theme goes in as an initial property so the
+                        // tool's delegates never evaluate against undefined.
+                        // Each screen's Theme mutates in place, so the tool's
+                        // own bindings stay live across a palette reload.
+                        readonly property string want: root.panelUp ? root.toolFile(IslandState.tool) : ""
+                        function apply() {
+                            if (want === "") source = "";
+                            else setSource(want, { theme: root.theme });
+                        }
+                        onWantChanged: apply()
+                        Component.onCompleted: apply()
 
-                        // Loader cannot bind properties into a source-loaded
-                        // item, so the theme is handed over once. That is safe
-                        // because shell.qml builds a single Theme object and
-                        // mutates its properties in place — the tool's own
-                        // bindings stay live across a matugen reload.
                         onLoaded: {
                             if (!item) return;
                             item.theme = root.theme;

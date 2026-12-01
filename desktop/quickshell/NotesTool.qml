@@ -52,6 +52,10 @@ Item {
 
     Process {
         id: actProc
+        // Every action has to run (two quick deletes are two deletes), and a
+        // running Process ignores running = true — so they queue here.
+        property var queue: []
+        onExited: if (queue.length) { command = queue[0]; queue = queue.slice(1); running = true; }
         stdout: StdioCollector {
             onStreamFinished: {
                 listProc.running = true;
@@ -60,6 +64,7 @@ Item {
         }
     }
     function act(args) {
+        if (actProc.running) { actProc.queue = actProc.queue.concat([["bash", root.script].concat(args)]); return; }
         actProc.command = ["bash", root.script].concat(args);
         actProc.running = true;
     }

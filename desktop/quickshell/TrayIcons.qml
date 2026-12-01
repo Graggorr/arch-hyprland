@@ -48,6 +48,9 @@ Singleton {
             if (!root.btOn) return "\u{f00b2}";
             return root.btConnected ? "\u{f00b1}" : "\u{f00af}";
         }
+        // Docker Desktop 4.101 ships the rebranded whale as its tray pixmap;
+        // the classic container whale is drawn from the icon font instead.
+        if ((id || "").startsWith("Docker Desktop")) return "\u{f0868}";
         return "";
     }
 

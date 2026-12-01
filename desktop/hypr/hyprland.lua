@@ -144,7 +144,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOut
 -- Evaluated top to bottom; later rules win.
 hl.window_rule({
     name   = "pavucontrol",
-    match  = { class = "(.*org.pulseaudio.pavucontrol.*)" },
+    match  = { class = "^(com\\.saivert\\.pwvucontrol|org\\.pulseaudio\\.pavucontrol)$" },
     float  = true,
     center = true,
     pin    = true,

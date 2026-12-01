@@ -26,7 +26,6 @@ Singleton {
 
     SystemClock { id: clk; precision: SystemClock.Seconds }
 
-    Process { id: notifier }
     Process { id: opener }
     function open(url) {
         if (!url) return;
@@ -1275,16 +1274,22 @@ Singleton {
     // only to the log. Reading the property back is the one signal available
     // here that it actually landed. Bounded, so a sink that genuinely cannot
     // be made default does not spin forever.
+    // The claim that failed is remembered by name: on the retry the device is
+    // no longer "arrived" (knownSinks already lists it), so without this the
+    // retry would find nothing to apply.
     property int sinkRetries: 0
     readonly property int sinkRetryLimit: 5
+    property string pendingSink: ""
     function setPreferredSink(node) {
         Pipewire.preferredDefaultAudioSink = node;
         if (Pipewire.preferredDefaultAudioSink === node) {
             root.sinkRetries = 0;
+            root.pendingSink = "";
             return;
         }
-        if (root.sinkRetries >= root.sinkRetryLimit) return;
+        if (root.sinkRetries >= root.sinkRetryLimit) { root.pendingSink = ""; return; }
         root.sinkRetries++;
+        root.pendingSink = node.name;
         sinkSettle.restart();
     }
 
@@ -1304,6 +1309,12 @@ Singleton {
         const now = root.sinkNames;
         const prev = root.knownSinks;
         root.knownSinks = now;
+
+        if (root.pendingSink !== "") {
+            const want = root.sinkNodes.find(n => n.name === root.pendingSink);
+            if (want) { root.setPreferredSink(want); return; }
+            root.pendingSink = "";
+        }
 
         // Gone. Covers unplugging, and also the bluetooth profile flip a call
         // triggers, which swaps one AirPods node for another.
@@ -1621,7 +1632,7 @@ Singleton {
     // once it is older than two poll intervals.
     property real wxFetched: 0
     readonly property int wxAgeMins:
-        wxFetched > 0 ? Math.floor((clk.date - wxFetched) / 60000) : -1
+        wxFetched > 0 && clk.date ? Math.floor((clk.date - wxFetched) / 60000) : -1
     readonly property bool wxStale: wxAgeMins > 30
 
     function ingestWeather(raw) {
@@ -1747,11 +1758,10 @@ Singleton {
             const mins = start ? Math.ceil((start - clk.date) / 60000) : 0;
             if (root.meeting && mins <= 15 && !root.notifiedUids[root.meeting.uid]) {
                 root.notifiedUids[root.meeting.uid] = true;
-                notifier.command = ["notify-send", "-a", "calendar",
+                Quickshell.execDetached(["notify-send", "-a", "calendar",
                                     "-i", "x-office-calendar",
                                     mins > 0 ? "Meeting in " + mins + "m" : "Meeting now",
-                                    root.meeting.title + "  ·  " + root.meeting.start];
-                notifier.running = true;
+                                    root.meeting.title + "  ·  " + root.meeting.start]);
             }
         } catch (e) { /* keep last state */ }
     }
@@ -1996,7 +2006,7 @@ Singleton {
         property string dismissed: ""
     }
     property alias dismissedCall: callAnchor.dismissed
-    readonly property int callSecs: root.inCall && callAnchor.since > 0
+    readonly property int callSecs: (root.inCall && callAnchor.since > 0 && clk.date)
         ? Math.max(0, Math.floor((clk.date.getTime() - callAnchor.since) / 1000))
         : 0
 
@@ -2131,7 +2141,10 @@ Singleton {
     // The same two-step NotifActions uses: the stream carries the owning pid,
     // which is exact, and the app's own name is the fallback for anything that
     // opens its audio from a helper process.
-    function focusCall() {
+    // lastIpcObject is filled only by a toplevel refresh, so a window opened
+    // after the last one has none: on a miss, refresh and try once more.
+    Timer { id: callFocusRetry; interval: 200; onTriggered: root.focusCall(true) }
+    function focusCall(retried) {
         if (!root.callNode || !root.callApp) return;
         const props = root.callNode.properties || {};
         const pid = parseInt(props["application.process.id"]);
@@ -2152,6 +2165,10 @@ Singleton {
                 Hyprland.dispatch('hl.dsp.focus({ window = "address:0x' + tops[i].address + '" })');
                 return;
             }
+        }
+        if (!retried) {
+            Hyprland.refreshToplevels();
+            callFocusRetry.restart();
         }
     }
 
@@ -2201,8 +2218,22 @@ Singleton {
     // gamemode has to renice for it to mean anything.
     property int gamePid: 0
 
-    Process { id: prioProc }
+    // gameprio.sh on can take seconds (gamemoded + powerprofilesctl), and a
+    // running Process ignores running = true — so a flip that lands mid-run is
+    // queued and replayed on exit instead of being dropped.
+    property var prioWant: null
+    property var prioApplied: null
+    Process {
+        id: prioProc
+        onExited: if (root.prioWant !== root.prioApplied) root.runPriority()
+    }
     function applyPriority(on) {
+        root.prioWant = on;
+        if (!prioProc.running) root.runPriority();
+    }
+    function runPriority() {
+        const on = root.prioWant;
+        root.prioApplied = on;
         prioProc.command = on
             ? ["bash", "@HOME@/.config/quickshell/scripts/gameprio.sh", "on", String(root.gamePid)]
             : ["bash", "@HOME@/.config/quickshell/scripts/gameprio.sh", "off"];
@@ -2596,11 +2627,19 @@ Singleton {
     Timer {
         id: layoutSettle
         interval: 60
-        onTriggered: { kbRead.flash = true; kbRead.running = true; }
+        onTriggered: {
+            if (kbRead.running) { kbRead.again = true; return; }
+            kbRead.flash = true;
+            kbRead.running = true;
+        }
     }
+    // A switch whose read lands while the previous read still runs is replayed
+    // on exit; running = true on a live Process would drop it.
     Process {
         id: kbRead
         property bool flash: false
+        property bool again: false
+        onExited: if (again) { again = false; flash = true; running = true; }
         command: ["bash", "@HOME@/.config/quickshell/scripts/kb-layout.sh", "get"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -2909,9 +2948,9 @@ Singleton {
     // A right-click on the top-bar tray opens the tray tool on that item. The
     // menu is drawn inside the card rather than as a popup of its own — see
     // TrayTool for why a second focus grab is not an option.
-    property string traySelect: ""
-    function openTrayItem(id, screen, direct) {
-        root.traySelect = id;
+    property var traySelect: null
+    function openTrayItem(item, screen, direct) {
+        root.traySelect = item;
         if (direct) root.openDirect("tray", screen);
         else root.openTool("tray", screen);
     }
@@ -3515,11 +3554,10 @@ Singleton {
         if (left > 0) return;
         tmr.running = false;
         root.timerAlarmStart();
-        notifier.command = ["notify-send", "-a", "timer", "-u", "critical",
+        Quickshell.execDetached(["notify-send", "-a", "timer", "-u", "critical",
                             "-i", "alarm-symbolic",
                             "Timer finished",
-                            root.timerFmt(tmr.total) + " elapsed"];
-        notifier.running = true;
+                            root.timerFmt(tmr.total) + " elapsed"]);
     }
 
     // Twice a second: the display is whole seconds, and sampling faster than

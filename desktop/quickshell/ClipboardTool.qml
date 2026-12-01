@@ -67,9 +67,14 @@ Item {
 
     Process {
         id: actProc
+        // Every action has to run (two quick deletes are two deletes), and a
+        // running Process ignores running = true — so they queue here.
+        property var queue: []
+        onExited: if (queue.length) { command = queue[0]; queue = queue.slice(1); running = true; }
         stdout: StdioCollector { onStreamFinished: listProc.running = true }
     }
     function act(verb, id) {
+        if (actProc.running) { actProc.queue = actProc.queue.concat([["bash", root.script, verb, String(id)]]); return; }
         actProc.command = ["bash", root.script, verb, String(id)];
         actProc.running = true;
     }
@@ -95,6 +100,7 @@ Item {
     function wipe() {
         if (!root.wipeArmed) { root.wipeArmed = true; wipeReset.restart(); return; }
         root.wipeArmed = false;
+        if (actProc.running) { actProc.queue = actProc.queue.concat([["bash", root.script, "wipe"]]); return; }
         actProc.command = ["bash", root.script, "wipe"];
         actProc.running = true;
     }
