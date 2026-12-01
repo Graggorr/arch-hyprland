@@ -59,8 +59,10 @@ PanelWindow {
 
     function flash(which) {
         if (!armed) return;
-        // The pill carries it instead when the active shape asks for that.
-        if (IslandState.cfg.hudInIsland) {
+        // The pill carries it instead when the active shape asks for that —
+        // unless the menu bar is on: the island then shows notifications and
+        // layout flashes only, so the capsule has to answer the key.
+        if (IslandState.cfg.hudInIsland && !IslandState.cfg.menuBar) {
             const mic = which === "mic";
             IslandState.showHud(which,
                 mic ? (srcAudio ? srcAudio.volume : 0) : (sinkAudio ? sinkAudio.volume : 0),

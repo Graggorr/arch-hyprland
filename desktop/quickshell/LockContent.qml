@@ -240,7 +240,7 @@ Item {
             const now = clk.date;
             const sp = set.split(":");
             const sd = new Date(now); sd.setHours(parseInt(sp[0]), parseInt(sp[1]), 0, 0);
-            wx.sun = now < sd ? "\u{f059a} " + set : "\u{f059b} " + rise;
+            wx.sun = now < sd ? "\u{f059a} " + set : "\u{f059c} " + rise;
         }
     }
 

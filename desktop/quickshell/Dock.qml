@@ -191,6 +191,11 @@ PanelWindow {
             if (e && (norm(e.startupClass) === want || norm(e.id) === want)) return e;
         }
         const all = DesktopEntries.applications.values;
+        // An exact id first: several entries can share a StartupWMClass
+        // (both Claude Desktop profiles report com.anthropic.Claude), and the
+        // list order would otherwise decide which one a window belongs to.
+        for (let i = 0; i < all.length; i++)
+            if (all[i].id === id) return all[i];
         for (let i = 0; i < all.length; i++)
             if (norm(all[i].startupClass) === want || norm(all[i].id) === want) return all[i];
         for (let i = 0; i < all.length; i++)
@@ -422,7 +427,7 @@ PanelWindow {
             const a = [];
             if (!it) return a;
             if (it.entry) a.push({ id: "pin", label: it.pinned ? "Unpin from dock" : "Pin to dock",
-                                   glyph: it.pinned ? "\u{f0932}" : "\u{f0403}" });
+                                   glyph: it.pinned ? "\u{f0404}" : "\u{f0403}" });
             if (it.entry) a.push({ id: "new", label: "New window", glyph: "\u{f0415}" });
             if (it.windows.length === 1) a.push({ id: "close", label: "Close window", glyph: "\u{f0156}" });
             else if (it.windows.length > 1) a.push({ id: "close", label: "Close all " + it.windows.length + " windows", glyph: "\u{f0156}" });

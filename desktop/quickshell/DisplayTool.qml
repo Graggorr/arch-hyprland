@@ -175,12 +175,22 @@ Item {
         nlCtl.running = true;
         IslandState.nightOn = root.nlOn;
     }
-    Process { id: nlTempProc }
+    Process {
+        id: nlTempProc
+        // A running Process ignores running = true: the newest request waits
+        // here and runs on exit, so the last one always lands.
+        property var next: null
+        onExited: if (next) { command = next; next = null; running = true; }
+    }
+    function runLatest(proc, cmd) {
+        if (proc.running) { proc.next = cmd; return; }
+        proc.command = cmd;
+        proc.running = true;
+    }
     function nlSetTemp(t) {
         root.nlTemp = t;
         if (!root.nlOn) return;
-        nlTempProc.command = ["hyprctl", "hyprsunset", "temperature", String(Math.round(t))];
-        nlTempProc.running = true;
+        root.runLatest(nlTempProc, ["hyprctl", "hyprsunset", "temperature", String(Math.round(t))]);
     }
 
     Column {

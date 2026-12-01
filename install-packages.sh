@@ -54,6 +54,15 @@ else
     note "oh-my-posh already installed"
 fi
 
+info "Installing Rune (text editor)..."
+RUNE_DIR="$HOME/.local/src/rune"
+if [ -d "$RUNE_DIR/.git" ]; then
+    git -C "$RUNE_DIR" pull --ff-only
+else
+    git clone https://github.com/Graggorr/Rune.git "$RUNE_DIR"
+fi
+make -C "$RUNE_DIR" install
+
 if command -v awww >/dev/null 2>&1 && ! command -v swww >/dev/null 2>&1; then
     info "Linking swww -> awww (waypaper backend shim)..."
     sudo ln -sf /usr/bin/awww        /usr/local/bin/swww

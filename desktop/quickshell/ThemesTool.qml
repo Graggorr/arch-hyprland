@@ -85,6 +85,7 @@ Item {
         if (i < 0 || i >= root.results.length) return;
         const t = root.results[i];
         root.applying = t.id;
+        if (setter.running) { setter.next = ["python3", root.script, "apply", root.target, t.id]; return; }
         setter.command = ["python3", root.script, "apply", root.target, t.id];
         setter.running = true;
     }
@@ -110,7 +111,13 @@ Item {
         }
     }
 
-    Process { id: setter }
+    Process {
+        id: setter
+        // A running Process ignores running = true: the newest request waits
+        // here and runs on exit, so the last one always lands.
+        property var next: null
+        onExited: if (next) { command = next; next = null; running = true; }
+    }
 
     FileView {
         path: "@HOME@/.config/hypr/wallpapers.json"

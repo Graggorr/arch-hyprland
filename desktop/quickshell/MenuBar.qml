@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -288,7 +289,8 @@ Item {
         return out;
     }
     function openTrayMenu(item, slot) {
-        const k = "tray:" + item.id;
+        // By position: Electron items share ids across instances.
+        const k = "tray:" + IslandState.trayItems.indexOf(item);
         if (dropdown.open && dropdown.kind === k) { dropdown.close(); return; }
         root.traySub = null;
         root.trayItem = item;
@@ -1116,6 +1118,66 @@ Item {
         return ds.filter(d => d.connected).map(d => d.name || d.deviceName || d.address);
     }
 
+    // Detail for the Monitoring tip: sampled by scripts/sysdetail.py every
+    // two seconds from the moment the item is hovered until it is left. The
+    // tip waits for the first sample instead of showing a short version.
+    property var monDetail: null
+    readonly property bool monTipOpen: root.tipId === "monitor"
+    onMonTipOpenChanged: if (!monTipOpen) root.monDetail = null
+    Process {
+        id: monProc
+        command: ["python3", "@HOME@/.config/quickshell/scripts/sysdetail.py"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!root.monTipOpen) return;
+                const first = root.monDetail === null;
+                try { root.monDetail = JSON.parse(this.text); } catch (e) { return; }
+                if (first && !tipDelay.running && !barTip.visible) tipDelay.triggered();
+            }
+        }
+    }
+    Timer {
+        interval: 2000
+        repeat: true
+        triggeredOnStart: true
+        running: root.monTipOpen
+        onTriggered: if (!monProc.running) monProc.running = true
+    }
+    function monitorLines(d) {
+        const W = 44;
+        const gib = b => (b / 1073741824).toFixed(1);
+        const row = (l, r) => { const pad = Math.max(1, W - l.length - r.length); return l + " ".repeat(pad) + r; };
+        const cut = (n, k) => n.length > k ? n.slice(0, k - 1) + "…" : n;
+        const P = v => Math.round(v * 100) + "%";
+        const L = [];
+        const c = d.cpu;
+        L.push(row("CPU  " + c.model, root.pct(IslandState.cpuLoad >= 0 ? IslandState.cpuLoad : c.usage)));
+        L.push("     " + [c.temp !== null ? c.temp + "°C" : "",
+                          c.mhz ? (c.mhz / 1000).toFixed(1) + " GHz" : "",
+                          c.watts !== null ? Math.round(c.watts) + " W" : ""].filter(s => s).join(" · "));
+        L.push("     load " + c.load.join(" ") + " · " + c.procs + " procs");
+        for (const t of c.top) if (t[1] >= 0.01) L.push(row("     " + cut(t[0], 28), P(t[1])));
+        const m = d.mem;
+        const used = m.total - m.avail;
+        L.push("");
+        L.push(row("RAM  " + gib(used) + " / " + gib(m.total) + " GiB", root.pct(IslandState.memLoad >= 0 ? IslandState.memLoad : used / m.total)));
+        L.push("     cache " + gib(m.cache) + " GiB"
+               + (m.swapTotal > 0 ? " · swap " + gib(m.swapTotal - m.swapFree) + " / " + gib(m.swapTotal) + " GiB" : ""));
+        for (const t of m.top) L.push(row("     " + cut(t[0], 28), gib(t[1]) + " GiB"));
+        const g = d.gpu;
+        if (g) {
+            L.push("");
+            L.push(row("GPU  " + g.name, root.pct(IslandState.gpuLoad >= 0 ? IslandState.gpuLoad : g.util / 100)));
+            L.push("     " + [g.temp !== null ? Math.round(g.temp) + "°C" : "",
+                              g.power !== null ? Math.round(g.power) + " / " + Math.round(g.limit) + " W" : "",
+                              g.clock !== null ? Math.round(g.clock) + " MHz" : "",
+                              g.fan !== null ? "fan " + Math.round(g.fan) + "%" : ""].filter(s => s).join(" · "));
+            L.push("     VRAM " + (g.vramUsed / 1024).toFixed(1) + " / " + (g.vramTotal / 1024).toFixed(1) + " GiB");
+            for (const t of d.gpuTop) L.push(row("     " + cut(t[0], 28), t[1] + " MiB"));
+        }
+        return L;
+    }
+
     function tipFor(id) {
         const L = [];
         switch (id) {
@@ -1175,12 +1237,12 @@ Item {
                 L.push(IslandState.unreadCount + (IslandState.unreadCount === 1 ? " unread notification" : " unread notifications"));
             L.push("Click: notification list");
             break;
-        case "monitor":
-            L.push("CPU  " + root.pct(IslandState.cpuLoad),
-                   "RAM  " + root.pct(IslandState.memLoad));
-            if (IslandState.gpuLoad >= 0) L.push("GPU  " + root.pct(IslandState.gpuLoad));
-            L.push("Click: system monitor");
+        case "monitor": {
+            if (!root.monDetail) break;
+            for (const ln of root.monitorLines(root.monDetail)) L.push(ln);
+            L.push("", "Click: system monitor");
             break;
+        }
         case "stationflow":
             L.push("Power station · " + (IslandState.stationPct >= 0 ? IslandState.stationPct + "%" : "–"));
             L.push("In   " + Math.round(IslandState.stationIn) + " W", "Out  " + Math.round(IslandState.stationOut) + " W");
@@ -1265,7 +1327,7 @@ Item {
         case "status": return IslandState.micInUse || IslandState.videoInUse;
         case "notifs": return IslandState.dnd || IslandState.unreadCount > 0;
         case "weather": return IslandState.wxTemp !== "--";
-        case "tray": return IslandState.trayItems.length > 0;
+        case "tray": return IslandState.trayItems.some(it => it.id !== "nm-applet" && it.id !== "blueman");
         case "bluetooth": return root.bt !== null;
         case "devices": return root.barDevices.length > 0;
         case "sound": return root.audio !== null;

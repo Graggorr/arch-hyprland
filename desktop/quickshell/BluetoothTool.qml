@@ -92,7 +92,8 @@ Item {
                 out.push({ key: "bt:" + d.address, obj: d, name: name || d.address,
                            glyph: root.btGlyph(d), look: IslandState.btLook(d),
                            ring: d.connected ? 0 : known ? 1 : 2,
-                           on: d.connected, busy: d.pairing || d.state === BluetoothDeviceState.Connecting,
+                           on: d.connected, busy: d.pairing || d.state === BluetoothDeviceState.Connecting
+                                 || d.state === BluetoothDeviceState.Disconnecting,
                            sub: d.batteryAvailable ? Math.round(d.battery * 100) + "%" : "",
                            known: known, paired: paired });
             }
@@ -155,7 +156,7 @@ Item {
     }
     function act() {
         const n = root.sel;
-        if (!n) return;
+        if (!n || n.busy) return;
         root.failMsg = "";
         if (n.on) { n.obj.disconnect(); return; }
         if (root.mode === "bt") {

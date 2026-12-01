@@ -22,13 +22,15 @@ Item {
 
     readonly property var items: IslandState.trayItems
 
-    property string selectedId: ""
+    // Held by object: Electron items share ids ("Claude_status_icon_1" for
+    // both Claude Desktop profiles), so an id would always pick the first.
+    property var selectedItem: null
     // Handles from the item's root menu down to whichever submenu is open.
     property var menuStack: []
 
     readonly property var selected: {
-        for (let i = 0; i < root.items.length; i++)
-            if (root.items[i].id === root.selectedId) return root.items[i];
+        if (root.selectedItem && root.items.indexOf(root.selectedItem) >= 0)
+            return root.selectedItem;
         return root.items.length > 0 ? root.items[0] : null;
     }
 
@@ -41,7 +43,7 @@ Item {
     }
 
     function select(item) {
-        root.selectedId = item.id;
+        root.selectedItem = item;
         root.menuStack = item.menu ? [item.menu] : [];
     }
     function pushMenu(handle) {
@@ -52,17 +54,17 @@ Item {
     function reload() {
         // The top-bar tray opens this tool on a right-click and names the
         // item it was clicked on; that wins over whatever was selected last.
-        if (IslandState.traySelect !== "") {
-            for (let i = 0; i < root.items.length; i++)
-                if (root.items[i].id === IslandState.traySelect) { root.select(root.items[i]); break; }
-            IslandState.traySelect = "";
+        if (IslandState.traySelect !== null) {
+            if (root.items.indexOf(IslandState.traySelect) >= 0) root.select(IslandState.traySelect);
+            IslandState.traySelect = null;
         }
-        if (root.selectedId === "" && root.items.length > 0) root.select(root.items[0]);
+        if ((root.selectedItem === null || root.items.indexOf(root.selectedItem) < 0)
+                && root.items.length > 0) root.select(root.items[0]);
     }
     Component.onCompleted: root.reload()
     Connections {
         target: IslandState
-        function onTraySelectChanged() { if (IslandState.traySelect !== "") root.reload(); }
+        function onTraySelectChanged() { if (IslandState.traySelect !== null) root.reload(); }
     }
 
     // Two openers, one per level, and the root one stays attached even while a
@@ -169,7 +171,7 @@ Item {
                     anchors.centerIn: parent
                     theme: root.theme
                     maxWidth: parent.width - 20
-                    glyph: "\u{f0e1e}"
+                    glyph: "\u{f1294}"
                     title: "Tray is empty"
                     sub: "Apps that use a tray icon show up here"
                 }
