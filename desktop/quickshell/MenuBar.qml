@@ -671,6 +671,63 @@ Item {
             }
         }
     }
+    // The timer, while one is set: with the bar on the island drops its
+    // trailing capsule, so the ring and time left live here instead. Click
+    // opens the timer (and silences a ringing one), middle-click pauses,
+    // right-click clears.
+    Component {
+        id: timerC
+        Slot {
+            id: tSlot
+            readonly property color tone: IslandState.timerDone ? root.theme.warn
+                : IslandState.timerRunning ? root.theme.accent2 : root.theme.muted
+            active: root.isOpen("timer")
+            onClicked: (b) => {
+                if (b === Qt.RightButton) IslandState.timerReset();
+                else if (b === Qt.MiddleButton) IslandState.timerToggle();
+                else {
+                    IslandState.timerAlarmStop();
+                    IslandState.toggleDirect("timer", root.screenName);
+                }
+            }
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+                Item {
+                    id: tRing
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(root.band - 8, 20); height: width
+                    RingProgress {
+                        anchors.fill: parent
+                        progress: IslandState.timerProgress
+                        ring: tSlot.tone
+                        track: root.theme.fg
+                        thickness: 2
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        text: IslandState.timerDone ? "\u{f0020}" : "\u{f051b}"
+                        color: tSlot.tone
+                        font.family: root.theme.fontMono
+                        font.pixelSize: Math.round(parent.width * 0.55)
+                    }
+                    SequentialAnimation on opacity {
+                        running: IslandState.timerDone
+                        loops: Animation.Infinite
+                        onStopped: tRing.opacity = 1
+                        NumberAnimation { to: 0.35; duration: 450; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1; duration: 450; easing.type: Easing.InOutSine }
+                    }
+                }
+                Label {
+                    text: IslandState.timerText
+                    font.features: { "tnum": 1 }
+                    color: IslandState.timerDone ? root.theme.warn
+                         : IslandState.timerRunning ? root.theme.fg : Qt.alpha(root.theme.fg, 0.6)
+                }
+            }
+        }
+    }
     // Now playing: cover, track and the live cava bars, the slot the island
     // used to give it. Shows while a player has a track; dims when paused.
     Component {
@@ -1204,6 +1261,12 @@ Item {
             L.push("Right-click: mute · Middle-click: show window");
             break;
         }
+        case "timer":
+            if (IslandState.timerTotal <= 0) break;
+            L.push("Timer · " + IslandState.timerText
+                   + (IslandState.timerDone ? " · done" : IslandState.timerRunning ? " left" : " · paused"),
+                   "Click: open · Middle-click: pause · Right-click: clear");
+            break;
         case "media": {
             const p = IslandState.player;
             if (!p) break;
@@ -1323,6 +1386,7 @@ Item {
     function present(id) {
         switch (id) {
         case "call": return IslandState.inCall;
+        case "timer": return IslandState.timerTotal > 0;
         case "media": return IslandState.mediaPlaying;
         case "status": return IslandState.micInUse || IslandState.videoInUse;
         case "notifs": return IslandState.dnd || IslandState.unreadCount > 0;
@@ -1343,6 +1407,7 @@ Item {
         case "ws": return wsC;
         case "menus": return menusC;
         case "call": return callC;
+        case "timer": return timerC;
         case "media": return mediaC;
         case "weather": return weatherC;
         case "status": return statusC;

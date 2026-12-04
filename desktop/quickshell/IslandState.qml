@@ -587,6 +587,7 @@ Singleton {
         { id: "notch",     name: "Island",         glyph: "\u{f06fc}", hint: "Where the island or notch sits — always on the bar" },
         { id: "status",    name: "Privacy dots",   glyph: "\u{f01d8}", hint: "Orange while the mic is in use, green while the camera or screen is" },
         { id: "call",      name: "Call",           glyph: "\u{f03f6}", hint: "App, timer and the two-voice waveform while a call is up · click opens the call · right-click mutes" },
+        { id: "timer",     name: "Timer",          glyph: "\u{f051b}", hint: "Countdown ring and time left while a timer is set · click opens the timer · middle-click pauses · right-click clears" },
         { id: "media",     name: "Now playing",    glyph: "\u{f0387}", hint: "Cover, track and live bars · click opens the player · middle-click pauses" },
         { id: "weather",   name: "Weather",        glyph: "\u{f0595}", hint: "Conditions and temperature · click opens the forecast" },
         { id: "monitor",   name: "Monitoring",     glyph: "\u{f029a}", hint: "CPU, RAM and GPU load · click opens monitoring" },
