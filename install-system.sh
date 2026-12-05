@@ -8,10 +8,21 @@ WANT_GAMING=${WANT_GAMING:-1}
 
 info "Setting the locale..."
 if [ -f "$SYSTEM_SRC/locale.gen" ]; then
-    sudo cp "$SYSTEM_SRC/locale.gen" /etc/locale.gen
+    while IFS= read -r loc; do
+        if grep -qxF "#$loc" /etc/locale.gen; then
+            sudo sed -i "s/^#$(printf '%s' "$loc" | sed 's/[.[\*^$/]/\\&/g')\$/$loc/" /etc/locale.gen
+        elif ! grep -qxF "$loc" /etc/locale.gen; then
+            printf '%s\n' "$loc" | sudo tee -a /etc/locale.gen >/dev/null
+        fi
+    done < <(grep -v '^#' "$SYSTEM_SRC/locale.gen" | grep .)
     sudo locale-gen
-    printf 'LANG=en_US.UTF-8\n' | sudo tee /etc/locale.conf >/dev/null
-    note "locale set to en_US.UTF-8"
+    note "enabled $(grep -v '^#' "$SYSTEM_SRC/locale.gen" | grep . | cut -d' ' -f1 | paste -sd' ') alongside the locales already in /etc/locale.gen"
+    if [ ! -s /etc/locale.conf ]; then
+        printf 'LANG=en_US.UTF-8\n' | sudo tee /etc/locale.conf >/dev/null
+        note "locale set to en_US.UTF-8"
+    else
+        note "kept /etc/locale.conf ($(head -1 /etc/locale.conf))"
+    fi
 fi
 
 info "Restoring udev rules..."
