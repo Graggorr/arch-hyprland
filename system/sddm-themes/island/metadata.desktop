@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Island
+Description=Lookalike of the Quickshell island lock screen
+Author=arch-hyprland
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=island
+Theme-API=2.0
+QtVersion=6

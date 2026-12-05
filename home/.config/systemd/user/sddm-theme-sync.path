@@ -1,0 +1,12 @@
+[Unit]
+Description=Watch wallpaper, palette, monitors and island prefs for the SDDM theme
+
+[Path]
+PathChanged=%h/.config/hypr/monitors.json
+PathChanged=%h/.config/hypr/wallpapers.json
+PathChanged=%h/.config/hypr/hyprland.lua
+PathChanged=%h/.config/quickshell/colors.css
+PathChanged=%h/.local/state/quickshell/island-prefs.json
+
+[Install]
+WantedBy=default.target

@@ -30,7 +30,18 @@ Settings → Displays uses the last three: it lists the monitors with --json,
 writes the user's choices with --apply (the previous file is kept), and
 calls --revert when a change is not confirmed in time.
 
+Every run also keeps ~/.config/hypr/monitors.json, the machine's monitor
+inventory: each connected monitor left to right with its connector name,
+make, model, serial, native mode and physical size. Anything that depends on
+the monitors (the SDDM login screen, its file watcher) reads that file
+instead of asking Hyprland or naming connectors. --detect writes it without a
+session, from the kernel's DRM connectors and their EDID, which is how the
+installer records the monitors before Hyprland has ever run; inside a chroot
+it writes nothing, since those would be the host's monitors. The file is only
+rewritten when its content changes, so watchers fire on real changes only.
+
 Usage:
+  monitors.py --detect   record the monitor inventory (Hyprland if running, else DRM/EDID)
   monitors.py --auto     only act when the connected set changed (login, hotplug);
                          always puts stray workspaces back on their own monitor
   monitors.py --write    regenerate for the current set, keeping nothing
@@ -59,20 +70,164 @@ ACTIVE = HOME / ".config/hypr/displays.lua"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "hypr"
 LAYOUTS = STATE / "monitor-layouts"
 PREVIOUS = STATE / "displays.lua.previous"
+INVENTORY = HOME / ".config/hypr/monitors.json"
 NO_FILE = "-- there was no displays.lua\n"
 SCALES = [1.0, 1.25, 1.5, 1.6, 1.75, 2.0, 2.5, 3.0]
 TARGET_DPI = 110.0
+DRM = Path("/sys/class/drm")
+PNP_IDS = Path("/usr/share/hwdata/pnp.ids")
 
 
 def hypr_monitors() -> list[dict]:
-    out = subprocess.run(["hyprctl", "monitors", "all", "-j"], capture_output=True, text=True, timeout=10)
+    try:
+        out = subprocess.run(["hyprctl", "monitors", "all", "-j"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
     if out.returncode != 0:
         return []
     try:
         mons = json.loads(out.stdout)
     except json.JSONDecodeError:
         return []
+    if not isinstance(mons, list):
+        return []
     return [m for m in mons if m.get("name") and not str(m.get("name")).startswith("HEADLESS")]
+
+
+def pnp_name(code: str) -> str:
+    try:
+        for line in PNP_IDS.read_text(errors="replace").splitlines():
+            if line.startswith(code + "\t"):
+                return line.split("\t", 1)[1].strip()
+    except OSError:
+        pass
+    return code
+
+
+def edid_timings(block: bytes) -> list[tuple[int, int, float]]:
+    out = []
+    for off in range(0, len(block) - 17, 18):
+        d = block[off:off + 18]
+        clock = int.from_bytes(d[0:2], "little") * 10000
+        if clock == 0:
+            continue
+        ha = d[2] | (d[4] & 0xF0) << 4
+        hb = d[3] | (d[4] & 0x0F) << 8
+        va = d[5] | (d[7] & 0xF0) << 4
+        vb = d[6] | (d[7] & 0x0F) << 8
+        if ha and va and ha + hb and va + vb:
+            out.append((ha, va, round(clock / ((ha + hb) * (va + vb)), 2)))
+    return out
+
+
+def parse_edid(raw: bytes) -> dict | None:
+    if len(raw) < 128 or raw[:8] != b"\x00\xff\xff\xff\xff\xff\xff\x00":
+        return None
+    v = int.from_bytes(raw[8:10], "big")
+    code = "".join(chr(((v >> s) & 0x1F) + 64) for s in (10, 5, 0))
+    model, serial = "", ""
+    for off in (54, 72, 90, 108):
+        d = raw[off:off + 18]
+        if d[0:2] != b"\x00\x00":
+            continue
+        text = d[5:18].split(b"\n")[0].decode("ascii", "replace").strip()
+        if d[3] == 0xFC:
+            model = text
+        elif d[3] == 0xFF:
+            serial = text
+    if not serial:
+        num = int.from_bytes(raw[12:16], "little")
+        serial = f"0x{num:08X}" if num else ""
+    timings = edid_timings(raw[54:126])
+    for i in range(1, raw[126] + 1):
+        ext = raw[128 * i:128 * (i + 1)]
+        if len(ext) == 128 and ext[0] == 0x02 and 4 <= ext[2] < 127:
+            timings += edid_timings(ext[ext[2]:127])
+    make = pnp_name(code)
+    return {
+        "make": make, "model": model or f"0x{int.from_bytes(raw[10:12], 'little'):04X}", "serial": serial,
+        "physicalWidth": raw[21] * 10, "physicalHeight": raw[22] * 10, "timings": timings,
+    }
+
+
+def drm_monitors() -> list[dict]:
+    mons = []
+    for conn in sorted(DRM.glob("card*-*")):
+        try:
+            if (conn / "status").read_text().strip() != "connected":
+                continue
+            info = parse_edid((conn / "edid").read_bytes())
+        except OSError:
+            continue
+        name = conn.name.split("-", 1)[1]
+        if not info:
+            mons.append({"name": name, "description": name, "make": "", "model": "", "serial": "",
+                         "width": 0, "height": 0, "refreshRate": 0, "availableModes": []})
+            continue
+        timings = info.pop("timings")
+        modes = [f"{w}x{h}@{r:.2f}Hz" for w, h, r in timings]
+        w, h, r = timings[0] if timings else (0, 0, 0)
+        desc = " ".join(p for p in (info["make"], info["model"], info["serial"]) if p).replace(",", "")
+        mons.append({"name": name, "description": desc, "width": w, "height": h,
+                     "refreshRate": r, "availableModes": modes, **info})
+    return mons
+
+
+def in_chroot() -> bool:
+    try:
+        if subprocess.run(["systemd-detect-virt", "--chroot"], capture_output=True).returncode == 0:
+            return True
+    except OSError:
+        pass
+    try:
+        rows = [line.split() for line in Path("/proc/1/mountinfo").read_text().splitlines()]
+    except OSError:
+        return False
+    roots = [r for r in rows if len(r) > 4 and r[4] == "/"]
+    if not roots:
+        return False
+    sep = roots[-1].index("-") if "-" in roots[-1] else -1
+    if sep < 0 or roots[-1][sep + 1] == "btrfs":
+        return False
+    major, minor = (int(x) for x in roots[-1][2].split(":"))
+    st = os.stat("/").st_dev
+    return (os.major(st), os.minor(st)) != (major, minor)
+
+
+def inventory(mons: list[dict], source: str) -> dict:
+    ordered = sorted(mons, key=lambda m: (m.get("x", 0), m.get("y", 0), m["name"]))
+    out = []
+    for rank, m in enumerate(ordered):
+        w, h, rate = best_mode(m) if (m.get("availableModes") or m.get("width")) else (0, 0, 0.0)
+        out.append({
+            "rank": rank, "name": m["name"], "description": (m.get("description") or "").strip(),
+            "make": m.get("make") or "", "model": m.get("model") or "", "serial": m.get("serial") or "",
+            "width": w, "height": h, "rate": round(float(rate), 2),
+            "physicalWidth": int(m.get("physicalWidth") or 0), "physicalHeight": int(m.get("physicalHeight") or 0),
+            "x": int(m.get("x") or 0), "y": int(m.get("y") or 0), "disabled": bool(m.get("disabled")),
+        })
+    return {"source": source, "monitors": out}
+
+
+def save_inventory(mons: list[dict], source: str) -> bool:
+    if not mons:
+        return False
+    data = inventory(mons, source)
+    try:
+        if json.loads(INVENTORY.read_text()) == data:
+            return False
+    except (OSError, ValueError):
+        pass
+    INVENTORY.parent.mkdir(parents=True, exist_ok=True)
+    tmp = INVENTORY.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.replace(INVENTORY)
+    return True
+
+
+def refresh_inventory() -> None:
+    time.sleep(0.5)
+    save_inventory(hypr_monitors(), "hyprland")
 
 
 WS_PER_MONITOR = 10
@@ -271,7 +426,7 @@ def notify(title: str, body: str) -> None:
 
 
 def main(argv: list[str]) -> int:
-    mode = next((a for a in argv if a in ("--auto", "--write", "--json", "--apply", "--revert")), None)
+    mode = next((a for a in argv if a in ("--detect", "--auto", "--write", "--json", "--apply", "--revert")), None)
     if mode is None:
         print(__doc__.strip().split("Usage:")[1], file=sys.stderr)
         return 2
@@ -282,6 +437,20 @@ def main(argv: list[str]) -> int:
         fcntl.flock(lock, fcntl.LOCK_EX)
 
         mons = hypr_monitors()
+        if mode == "--detect":
+            source = "hyprland"
+            if not mons:
+                if in_chroot():
+                    print("inside a chroot: these are the host's monitors; they are recorded at first login")
+                    return 0
+                mons, source = drm_monitors(), "drm"
+            if not mons:
+                print("no connected monitors found", file=sys.stderr)
+                return 0
+            changed = save_inventory(mons, source)
+            names = ", ".join(m["name"] for m in inventory(mons, source)["monitors"])
+            print(f"monitors {'recorded' if changed else 'unchanged'} ({source}): {names}")
+            return 0
         if mode == "--json":
             print(json.dumps(describe(mons)))
             return 0
@@ -296,6 +465,7 @@ def main(argv: list[str]) -> int:
             PREVIOUS.unlink()
             if reload:
                 subprocess.run(["hyprctl", "reload"], capture_output=True, check=False)
+                refresh_inventory()
             print("monitor layout reverted")
             return 0
         if not mons:
@@ -327,12 +497,14 @@ def main(argv: list[str]) -> int:
             tmp.replace(ACTIVE)
             if reload:
                 subprocess.run(["hyprctl", "reload"], capture_output=True, check=False)
+                refresh_inventory()
             print("monitor layout applied")
             return 0
         old = active_signature()
 
         if mode == "--auto" and old == sig:
             place_workspaces()
+            save_inventory(hypr_monitors(), "hyprland")
             return 0
 
         LAYOUTS.mkdir(parents=True, exist_ok=True)
@@ -356,6 +528,7 @@ def main(argv: list[str]) -> int:
             subprocess.run(["hyprctl", "reload"], capture_output=True, check=False)
         if mode == "--auto":
             place_workspaces()
+        save_inventory(hypr_monitors() if reload else mons, "hyprland")
         if what == "set up" and mode == "--auto":
             notify("Monitors set up", f"{names} — adjust in ~/.config/hypr/displays.lua")
     return 0

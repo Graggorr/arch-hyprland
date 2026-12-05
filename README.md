@@ -112,10 +112,26 @@ rate, and again whenever you plug one in. To adjust:
 - Press **Apply**, then **Keep**. If you don't confirm within 15 seconds (for
   example because a screen went black), the old settings come back.
 
+### Monitors
+
+The installer records your monitors in `~/.config/hypr/monitors.json`:
+connector, make, model, serial, native mode and size, left to right. Every
+login and hotplug keeps it current, so a disk moved to another PC corrects
+itself on the first login. Everything that depends on the monitors reads this
+file, including the login screen.
+
 ### General
 
 Shell style, dock, menu bar, silent mode, clock format and automatic updates.
 The other sections tune the bar, island, dock, fonts, gaps and sound.
+
+---
+
+## Login screen
+
+The SDDM login screen matches the lock screen: each monitor shows its own
+wallpaper and colours, and the leftmost one holds the password field. It
+follows your wallpaper and monitor changes by itself.
 
 ---
 

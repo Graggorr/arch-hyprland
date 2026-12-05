@@ -14,7 +14,7 @@ usage() {
     cat <<'USAGE'
 usage: ./install.sh [options] [step ...]
 
-steps:   packages  wallpapers  desktop  dotfiles  system  sync   (default: all, in this order)
+steps:   packages  wallpapers  desktop  dotfiles  monitors  system  sync   (default: all, in this order)
 
 options:
   --no-gaming    skip Steam, gamescope, gamemode and the 32-bit multilib repo
@@ -32,7 +32,7 @@ for arg in "$@"; do
         --no-updates) WANT_UPDATES=0 ;;
         --no-wallpapers) WANT_WALLPAPERS=0 ;;
         -h|--help)   usage; exit 0 ;;
-        packages|wallpapers|desktop|dotfiles|system|sync) STEPS+=("$arg") ;;
+        packages|wallpapers|desktop|dotfiles|monitors|system|sync) STEPS+=("$arg") ;;
         *) echo "unknown argument: $arg" >&2; usage >&2; exit 2 ;;
     esac
 done
@@ -40,7 +40,7 @@ done
 if [ "${#STEPS[@]}" -eq 0 ]; then
     STEPS=(packages)
     [ "$WANT_WALLPAPERS" -eq 1 ] && STEPS+=(wallpapers)
-    STEPS+=(desktop dotfiles system)
+    STEPS+=(desktop dotfiles monitors system)
     [ "$WANT_UPDATES" -eq 1 ] && STEPS+=(sync)
 fi
 

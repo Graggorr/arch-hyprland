@@ -1,0 +1,7 @@
+[Unit]
+Description=Copy wallpapers and palette into the SDDM island theme
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 3
+ExecStart=%h/.local/bin/sddm-theme-sync
