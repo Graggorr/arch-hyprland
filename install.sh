@@ -7,17 +7,19 @@ require_not_root
 WANT_GAMING=1
 WANT_OFFICE=1
 WANT_UPDATES=1
+WANT_WALLPAPERS=1
 STEPS=()
 
 usage() {
     cat <<'USAGE'
 usage: ./install.sh [options] [step ...]
 
-steps:   packages  desktop  dotfiles  system  sync     (default: all, in this order)
+steps:   packages  wallpapers  desktop  dotfiles  system  sync   (default: all, in this order)
 
 options:
   --no-gaming    skip Steam, gamescope, gamemode and the 32-bit multilib repo
   --no-office    skip LibreOffice, the PDF viewer and printing support
+  --no-wallpapers  skip the 4.2 GB wallpaper collection (get it later with ./install-wallpapers.sh)
   --no-updates   do not install the hourly desktop updater (turn it on later with ./update.sh --on)
   -h, --help     show this
 USAGE
@@ -28,14 +30,17 @@ for arg in "$@"; do
         --no-gaming) WANT_GAMING=0 ;;
         --no-office) WANT_OFFICE=0 ;;
         --no-updates) WANT_UPDATES=0 ;;
+        --no-wallpapers) WANT_WALLPAPERS=0 ;;
         -h|--help)   usage; exit 0 ;;
-        packages|desktop|dotfiles|system|sync) STEPS+=("$arg") ;;
+        packages|wallpapers|desktop|dotfiles|system|sync) STEPS+=("$arg") ;;
         *) echo "unknown argument: $arg" >&2; usage >&2; exit 2 ;;
     esac
 done
 
 if [ "${#STEPS[@]}" -eq 0 ]; then
-    STEPS=(packages desktop dotfiles system)
+    STEPS=(packages)
+    [ "$WANT_WALLPAPERS" -eq 1 ] && STEPS+=(wallpapers)
+    STEPS+=(desktop dotfiles system)
     [ "$WANT_UPDATES" -eq 1 ] && STEPS+=(sync)
 fi
 

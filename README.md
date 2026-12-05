@@ -44,6 +44,7 @@ Options:
 | `./install.sh --no-gaming` | without Steam and the gaming tools |
 | `./install.sh --no-office` | without LibreOffice and printing |
 | `./install.sh --no-updates` | without automatic updates (see [Updates](#updates)) |
+| `./install.sh --no-wallpapers` | without the 4.2 GB wallpaper collection |
 
 When it finishes, log out and choose **Hyprland (uwsm-managed)** on the login
 screen.
@@ -54,6 +55,9 @@ screen.
 
 - `Super + /` shows every keyboard shortcut.
 - `Super + W` picks a theme and wallpaper; the whole desktop recolours to match.
+  `./install.sh` downloads the full wallpaper collection (about 4.2 GB, from the
+  repo's `wallpapers` release) and unpacks it into `~/Pictures/Wallpapers`;
+  `./install-wallpapers.sh` does it on its own, and resumes an interrupted download.
 - `Super + S` opens Settings.
 - Sign in to the apps you use (Brave, Telegram, Discord, Spotify, Claude).
 
