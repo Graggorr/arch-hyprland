@@ -45,6 +45,29 @@ if [ "$WANT_GAMING" -eq 1 ]; then
     fi
 fi
 
+info "Installing the SDDM login screen..."
+THEME_DIR=/usr/local/share/sddm/island
+if [ -d "$SYSTEM_SRC/sddm-themes/island" ]; then
+    sudo mkdir -p "$THEME_DIR"
+    sudo cp -a "$SYSTEM_SRC/sddm-themes/island/." "$THEME_DIR/"
+    sudo chown -R "$USER:$USER" "$THEME_DIR"
+    sudo mkdir -p /usr/share/sddm/themes /etc/sddm.conf.d
+    sudo ln -sfn "$THEME_DIR" /usr/share/sddm/themes/island
+    sudo cp "$SYSTEM_SRC/sddm.conf.d/theme.conf" /etc/sddm.conf.d/theme.conf
+    note "installed the island theme in $THEME_DIR"
+    if "$HOME/.local/bin/sddm-theme-sync"; then
+        note "synced its wallpapers and colours for the monitors in ~/.config/hypr/monitors.json"
+    else
+        warn "sddm-theme-sync failed; it runs again on the next wallpaper or monitor change"
+    fi
+    if ! systemctl --user enable --now sddm-theme-sync.path 2>/dev/null; then
+        mkdir -p "$HOME/.config/systemd/user/default.target.wants"
+        ln -sfn "$HOME/.config/systemd/user/sddm-theme-sync.path" \
+            "$HOME/.config/systemd/user/default.target.wants/sddm-theme-sync.path"
+    fi
+    note "enabled sddm-theme-sync.path (follows wallpaper, palette and monitor changes)"
+fi
+
 info "Enabling system services..."
 for unit in NetworkManager bluetooth sddm; do
     sudo systemctl enable "$unit" 2>/dev/null && note "enabled $unit" || warn "could not enable $unit"

@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+
+HOME = os.path.expanduser("~")
+THEME = os.path.realpath("/usr/share/sddm/themes/island")
+ASSETS = os.path.join(THEME, "assets")
+INVENTORY = os.path.join(HOME, ".config/hypr/monitors.json")
+WALLS = os.path.join(HOME, ".config/hypr/wallpapers.json")
+UNITS = os.path.join(HOME, ".config/systemd/user")
+WATCH = os.path.join(UNITS, "sddm-theme-sync.path.d", "monitors.conf")
+QS = os.path.join(HOME, ".config/quickshell")
+HYPR = os.path.join(HOME, ".config/hypr/hyprland.lua")
+PREFS = os.path.join(HOME, ".local/state/quickshell/island-prefs.json")
+
+ROLES = ["accent", "accent2", "fg", "warn", "surface", "surface_container",
+         "surface_container_lowest", "primary"]
+
+
+def load(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def monitors():
+    inv = [m for m in load(INVENTORY, {}).get("monitors", []) if not m.get("disabled")]
+    if inv:
+        return sorted(inv, key=lambda m: m.get("rank", 0))
+    try:
+        out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True,
+                             text=True, timeout=5).stdout
+        mons = json.loads(out)
+        return sorted(mons, key=lambda m: (m["x"], m["y"]))
+    except Exception:
+        return [{"name": n} for n in sorted(load(WALLS, {}).keys())]
+
+
+def watch_outputs(names):
+    want = "[Path]\n" + "".join(
+        f"PathChanged=%h/.config/quickshell/colors-{n}.css\n" for n in names)
+    try:
+        with open(WATCH) as f:
+            if f.read() == want:
+                return
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(WATCH), exist_ok=True)
+    with open(WATCH + ".tmp", "w") as f:
+        f.write(want)
+    os.replace(WATCH + ".tmp", WATCH)
+    for cmd in (["daemon-reload"], ["try-restart", "sddm-theme-sync.path"]):
+        subprocess.run(["systemctl", "--user", *cmd], capture_output=True, check=False)
+
+
+def palette(name):
+    path = os.path.join(QS, f"colors-{name}.css")
+    if not os.path.exists(path):
+        path = os.path.join(QS, "colors.css")
+    pal = {}
+    try:
+        with open(path) as f:
+            for k, v in re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6,8})", f.read()):
+                pal[k] = v
+    except OSError:
+        pass
+    defaults = {"accent": "#97ccf9", "accent2": "#d0bfe7", "fg": "#e0e3e8",
+                "warn": "#ffb4ab", "surface": "#101417", "surface_container": "#1c2024",
+                "surface_container_lowest": "#0b0f12", "primary": "#97ccf9"}
+    return {r: pal.get(r, defaults[r]) for r in ROLES}
+
+
+def glass():
+    fb = {"blur": 0.96, "brightness": -0.18, "contrast": -0.10, "saturation": -0.125,
+          "dim": 0.4, "refraction": 0.55, "aberration": 0.3, "fresnel": 0.5,
+          "specular": 0.75, "edge": 0.05, "lens": 0.3}
+    try:
+        with open(HYPR) as f:
+            conf = f.read()
+    except OSError:
+        return fb
+    m = re.search(r'hg\.preset\(\s*"main"\s*,\s*\{([\s\S]*?)\}\s*\)', conf)
+    if not m:
+        return fb
+    body = m.group(1)
+
+    def num(src, key, d):
+        r = re.search(key + r"\s*=\s*(-?[0-9.]+)", src)
+        return float(r.group(1)) if r else d
+
+    tn = re.search(r'default_theme\s*=\s*"(\w+)"', conf)
+    sub = re.search((tn.group(1) if tn else "dark") + r"\s*=\s*\{([^}]*)\}", body)
+    grade = sub.group(1) if sub else ""
+    radius = num(body, "blur_strength", 2.2) * 2 ** num(body, "blur_iteration", 3)
+    return {
+        "blur": min(1.0, radius * 3.5 / 64),
+        "brightness": num(grade, "brightness", 0.82) - 1,
+        "contrast": num(grade, "contrast", 0.90) - 1,
+        "saturation": num(grade, "saturation", 0.80) - 1 + num(grade, "vibrancy", 0.15) * 0.5,
+        "dim": num(grade, "adaptive_dim", 0),
+        "refraction": num(body, "refraction_strength", 0.55),
+        "aberration": num(body, "chromatic_aberration", 0.3),
+        "fresnel": num(body, "fresnel_strength", 0.5),
+        "specular": num(body, "specular_strength", 0.75),
+        "edge": num(body, "edge_thickness", 0.05),
+        "lens": num(body, "lens_distortion", 0.3),
+    }
+
+
+def copy_wall(src, rank):
+    if not src or not os.path.exists(src):
+        return ""
+    ext = os.path.splitext(src)[1].lower() or ".jpg"
+    name = f"bg-{rank}{ext}"
+    dst = os.path.join(ASSETS, name)
+    for old in os.listdir(ASSETS):
+        if old.startswith(f"bg-{rank}.") and old != name:
+            os.remove(os.path.join(ASSETS, old))
+    if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src) \
+            or os.path.getsize(dst) != os.path.getsize(src):
+        shutil.copyfile(src, dst + ".tmp")
+        os.replace(dst + ".tmp", dst)
+    os.chmod(dst, 0o644)
+    return name
+
+
+def main():
+    mons = monitors()
+    watch_outputs([m["name"] for m in mons])
+    if not os.access(THEME, os.W_OK):
+        raise SystemExit(f"sddm-theme-sync: {THEME} is not writable (is the island theme installed?)")
+    os.makedirs(ASSETS, exist_ok=True)
+    walls = load(WALLS, {})
+    prefs = load(PREFS, {})
+    screens = []
+    for rank, m in enumerate(mons):
+        name = m["name"]
+        e = walls.get(name, {})
+        src = e.get("preview") if e.get("kind") == "we" else e.get("path")
+        screens.append({"bg": copy_wall(src, rank), "pal": palette(name), "name": name,
+                        "model": m.get("model") or "", "serial": m.get("serial") or ""})
+    if not screens:
+        screens.append({"bg": "", "pal": palette("")})
+    state = {
+        "screens": screens,
+        "glass": glass(),
+        "clock24h": bool(prefs.get("clock24h", False)),
+        "fontSans": prefs.get("fontBody") or "Adwaita Sans",
+        "fontDisplay": prefs.get("fontDisplay") or prefs.get("fontBody") or "Adwaita Sans",
+        "clockMono": prefs.get("clockFont") == "mono",
+        "pillHeight": prefs.get("pillHeight", 32),
+        "pillHeightExpanded": prefs.get("pillHeightExpanded", 34),
+        "edgeGap": prefs.get("edgeGap", 2),
+        "barHeight": prefs.get("barHeight", 37),
+        "menuBar": bool(prefs.get("menuBar", False)),
+        "synced": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    qml = ("import QtQuick\n\nQtObject {\n    readonly property var data: "
+           + json.dumps(state, indent=4).replace("\n", "\n    ") + "\n}\n")
+    path = os.path.join(THEME, "IslandData.qml")
+    with open(path + ".tmp", "w") as f:
+        f.write(qml)
+    os.replace(path + ".tmp", path)
+    os.chmod(path, 0o644)
+
+
+if __name__ == "__main__":
+    main()
