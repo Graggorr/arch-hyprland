@@ -23,10 +23,10 @@ Item {
     property int flashRow: -1
 
     readonly property var sections: [
-        { id: "all",   name: "All" },
-        { id: "keys",  name: "Keybinds" },
+        { id: "all",   name: I18n.t("All") },
+        { id: "keys",  name: I18n.t("Keybinds") },
         { id: "linux", name: "Linux" },
-        { id: "apps",  name: "Apps" }
+        { id: "apps",  name: I18n.t("Apps") }
     ]
 
     function reload() { bindsProc.running = true; }
@@ -37,8 +37,8 @@ Item {
     readonly property var keyNames: ({
         "slash": "/", "apostrophe": "'", "grave": "`",
         "left": "←", "right": "→", "up": "↑", "down": "↓",
-        "mouse:272": "Left drag", "mouse:273": "Right drag",
-        "mouse_down": "Scroll ↓", "mouse_up": "Scroll ↑"
+        "mouse:272": I18n.t("Left drag"), "mouse:273": I18n.t("Right drag"),
+        "mouse_down": I18n.t("Scroll") + " ↓", "mouse_up": I18n.t("Scroll") + " ↑"
     })
 
     function chord(b) {
@@ -73,7 +73,7 @@ Item {
             if (t.indexOf("XF86") === 0) return t.substring(4);
             return t;
         });
-        if (it.kind === "prefix") parts.push(it.suffix);
+        if (it.kind === "prefix") parts.push(I18n.t(it.suffix));
         return parts.join(" + ");
     }
 
@@ -128,7 +128,8 @@ Item {
             for (let i = 0; i < items.length; i++) {
                 const it = items[i];
                 if (q === "" ||
-                    IslandState.searchHit(it.keys + " " + it.desc + " " + name, qv))
+                    IslandState.searchHit(it.keys + " " + it.desc + " " + name
+                                          + (I18n.en ? "" : " " + I18n.t(it.desc) + " " + I18n.t(name)), qv))
                     hits.push(it);
             }
             if (hits.length === 0) return;
@@ -221,7 +222,7 @@ Item {
                     Text {
                         anchors.fill: parent
                         visible: search.text === ""
-                        text: "Search shortcuts & commands"
+                        text: I18n.t("Search shortcuts & commands")
                         color: Qt.alpha(root.theme.muted, 0.6)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -234,7 +235,7 @@ Item {
                 id: countLabel
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.shownCount + " entries"
+                text: I18n.n("%n entries", root.shownCount)
                 color: Qt.alpha(root.theme.muted, 0.8)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -278,7 +279,7 @@ Item {
 
         Text {
             visible: root.shown.length === 0
-            text: "Nothing matches"
+            text: I18n.t("Nothing matches")
             color: Qt.alpha(root.theme.muted, 0.7)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(12)
@@ -318,7 +319,7 @@ Item {
                             anchors.leftMargin: 2
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 4
-                            text: row.isHeader ? row.modelData.header : ""
+                            text: row.isHeader ? I18n.t(row.modelData.header) : ""
                             color: Qt.alpha(root.theme.accent3, 0.95)
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(11)
@@ -354,7 +355,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: row.isHeader ? ""
-                                    : (row.justCopied ? "copied" : row.modelData.desc)
+                                    : (row.justCopied ? I18n.t("copied") : I18n.t(row.modelData.desc))
                                 color: row.justCopied ? root.theme.success : root.theme.fg
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(11)

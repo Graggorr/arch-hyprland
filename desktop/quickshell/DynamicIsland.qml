@@ -1005,10 +1005,10 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         readonly property int n: root.lockBusy ? 0 : lockInput.text.length
-                        text: root.lockBusy ? "Checking…"
+                        text: root.lockBusy ? I18n.t("Checking…")
                             : n > 0 ? "•".repeat(Math.min(n, 24))
                             : root.lockErr !== "" ? root.lockErr
-                            : "Password"
+                            : I18n.t("Password")
                         color: root.lockErr !== "" && n === 0 && !root.lockBusy ? root.theme.warn
                              : n > 0 ? root.theme.fg
                              : Qt.alpha(root.theme.fg, 0.55)
@@ -1143,7 +1143,7 @@ Item {
                             id: dateText
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
-                            text: Qt.formatDateTime(clk.date, "ddd, dd/MM/yyyy")
+                            text: I18n.date(clk.date, "ddd, dd/MM/yyyy")
                             color: Qt.alpha(root.theme.fg, 0.75)
                             font.family: root.theme.fontMono
                             font.pixelSize: 11
@@ -1305,9 +1305,9 @@ Item {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 readonly property int m: IslandState.meetingMins
-                                text: m <= 0 ? "now"
-                                    : m < 60 ? "in " + m + "m"
-                                    : "in 1h"
+                                text: m <= 0 ? I18n.t("now")
+                                    : m < 60 ? I18n.t("in %1m").arg(m)
+                                    : I18n.t("in 1h")
                                 color: m <= 5 ? root.theme.fg : Qt.alpha(root.theme.fg, 0.62)
                                 font.family: root.theme.fontMono
                                 font.pixelSize: 11
@@ -1536,8 +1536,8 @@ Item {
                     Text {
                         text: {
                             let s = IslandState.wxArea;
-                            if (IslandState.wxDesc !== "") s += (s !== "" ? "  ·  " : "") + IslandState.wxDesc;
-                            if (IslandState.wxFeels !== "") s += "  ·  feels " + IslandState.wxFeels + "°";
+                            if (IslandState.wxDesc !== "") s += (s !== "" ? "  ·  " : "") + I18n.c("weather", IslandState.wxDesc);
+                            if (IslandState.wxFeels !== "") s += "  ·  " + I18n.t("feels %1").arg(IslandState.wxFeels + "°");
                             return s;
                         }
                         color: root.theme.fg

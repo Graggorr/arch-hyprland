@@ -116,14 +116,14 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Text {
-                    text: "Bar layout"
+                    text: I18n.t("Bar layout")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(12)
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "What sits on the menu bar, and on which side of the island"
+                    text: I18n.t("What sits on the menu bar, and on which side of the island")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -150,7 +150,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Reset"
+                        text: I18n.t("Reset")
                         color: root.theme.on_surface
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -273,7 +273,7 @@ Item {
                                 id: clockText
                                 visible: piece.isNotch
                                 anchors.centerIn: parent
-                                text: IslandState.notch ? "notch" : "island"
+                                text: IslandState.notch ? I18n.t("notch") : I18n.t("island")
                                 color: Qt.alpha(root.theme.fg, 0.6)
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(11)
@@ -379,7 +379,7 @@ Item {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 anchors.margins: 8
-                text: "\u{f0141} left side"
+                text: "\u{f0141} " + I18n.t("left side")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.5)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(9)
@@ -388,7 +388,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 8
-                text: "right side \u{f0142}"
+                text: I18n.t("right side") + " \u{f0142}"
                 color: Qt.alpha(root.theme.on_surface_variant, 0.5)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(9)
@@ -422,15 +422,15 @@ Item {
                     text: {
                         if (root.dragId !== "")
                             return "<b>" + IslandState.barName(root.dragId) + "</b> — "
-                                + (root.dropZone === "bar" ? "drop to place it here"
-                                   : root.dropZone === "tray" ? "drop to take it off the bar"
-                                   : root.dragId === "notch" ? "the island always stays on the bar"
-                                   : "drop on the bar or in the tray below");
+                                + (root.dropZone === "bar" ? I18n.t("drop to place it here")
+                                   : root.dropZone === "tray" ? I18n.t("drop to take it off the bar")
+                                   : root.dragId === "notch" ? I18n.t("the island always stays on the bar")
+                                   : I18n.t("drop on the bar or in the tray below"));
                         if (root.focusId !== "") {
                             const u = IslandState.barUnit(root.focusId);
                             return "<b>" + u.name + "</b> — " + u.hint;
                         }
-                        return "Drag an item along the bar to move it · drop it below to hide it · click one for buttons";
+                        return I18n.t("Drag an item along the bar to move it · drop it below to hide it · click one for buttons");
                     }
                     color: root.focusId !== "" ? root.theme.fg : Qt.alpha(root.theme.on_surface_variant, 0.8)
                     font.family: root.theme.fontSans
@@ -448,11 +448,11 @@ Item {
 
                 readonly property int at: root.order.indexOf(root.selId)
                 readonly property var buttons: root.selHidden
-                    ? [{ id: "add", glyph: "\u{f0415}", label: "Add to bar", on: true }]
+                    ? [{ id: "add", glyph: "\u{f0415}", label: I18n.t("Add to bar"), on: true }]
                     : [{ id: "left", glyph: "\u{f0141}", label: "", on: at > 0 },
                        { id: "right", glyph: "\u{f0142}", label: "", on: at >= 0 && at < root.order.length - 1 }]
                       .concat(root.selId === "notch" ? []
-                              : [{ id: "hide", glyph: "\u{f0209}", label: "Hide", on: true }])
+                              : [{ id: "hide", glyph: "\u{f0209}", label: I18n.t("Hide"), on: true }])
 
                 Repeater {
                     model: actions.buttons
@@ -522,7 +522,7 @@ Item {
 
             Text {
                 x: 12; y: 8
-                text: "\u{f0209}  Off the bar"
+                text: "\u{f0209}  " + I18n.t("Off the bar")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.75)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -532,7 +532,7 @@ Item {
             Text {
                 visible: root.hidden.length === 0
                 x: 12; y: 26
-                text: "Nothing hidden — drag an item here to take it off the bar"
+                text: I18n.t("Nothing hidden — drag an item here to take it off the bar")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.5)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -627,7 +627,7 @@ Item {
             spacing: 6
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.dragId === "notch" ? "island"
+                text: root.dragId === "notch" ? I18n.t("island")
                     : root.dragId !== "" ? IslandState.barUnit(root.dragId).glyph : ""
                 color: root.theme.on_secondary_container
                 font.family: root.theme.fontMono

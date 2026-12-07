@@ -64,7 +64,7 @@ PanelWindow {
     }
     function themeName(id) {
         const t = root.themeInfo(id);
-        return t ? t.name : id;
+        return t ? I18n.t(t.name) : id;
     }
     // Whether the current scope already wears a theme: every monitor for
     // "all", the one monitor otherwise.
@@ -311,7 +311,7 @@ PanelWindow {
                 Text {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Themes"
+                    text: I18n.t("Themes")
                     color: pal.on_surface
                     font.family: pal.fontDisplay
                     font.pixelSize: IslandState.ts(18)
@@ -358,7 +358,7 @@ PanelWindow {
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: chip.modelData === "all" ? "All monitors" : chip.modelData
+                                    text: chip.modelData === "all" ? I18n.t("All monitors") : chip.modelData
                                     color: chip.active ? pal.primary : pal.on_surface_variant
                                     font.family: pal.fontSans
                                     font.pixelSize: IslandState.ts(12)
@@ -424,7 +424,7 @@ PanelWindow {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 20
-                            text: tile.modelData.name
+                            text: I18n.t(tile.modelData.name)
                             color: tile.current ? pal.on_surface : pal.on_surface_variant
                             font.family: pal.fontSans
                             font.pixelSize: IslandState.ts(11)
@@ -514,7 +514,7 @@ PanelWindow {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: input.text === ""
-                            text: "Search " + root.themeName(root.browse) + " wallpapers…"
+                            text: I18n.t("Search %1 wallpapers…").arg(root.themeName(root.browse))
                             color: Qt.alpha(pal.on_surface_variant, 0.7)
                             font.family: pal.fontSans
                             font.pixelSize: IslandState.ts(14)
@@ -544,9 +544,9 @@ PanelWindow {
                     spacing: 4
 
                     Repeater {
-                        model: [{ k: "", label: "All" },
-                                { k: "image", label: "Stills" },
-                                { k: "we", label: "Animated" }]
+                        model: [{ k: "", label: I18n.t("All") },
+                                { k: "image", label: I18n.t("Stills") },
+                                { k: "we", label: I18n.t("Animated") }]
 
                         Rectangle {
                             id: kchip
@@ -600,7 +600,7 @@ PanelWindow {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Apply " + root.themeName(root.browse)
+                            text: I18n.t("Apply %1").arg(root.themeName(root.browse))
                             color: pal.on_primary
                             font.family: pal.fontSans
                             font.pixelSize: IslandState.ts(12)
@@ -780,9 +780,9 @@ PanelWindow {
         Text {
             anchors.centerIn: grid
             visible: root.results.length === 0
-            text: root.entries.length === 0 ? "No wallpapers indexed yet"
-                : (root.counts[root.browse] || 0) === 0 ? "No wallpapers in " + root.themeName(root.browse)
-                : "Nothing matches that filter"
+            text: root.entries.length === 0 ? I18n.t("No wallpapers indexed yet")
+                : (root.counts[root.browse] || 0) === 0 ? I18n.t("No wallpapers in %1").arg(root.themeName(root.browse))
+                : I18n.t("Nothing matches that filter")
             color: Qt.alpha(pal.on_surface_variant, 0.8)
             font.family: pal.fontSans
             font.pixelSize: IslandState.ts(14)
@@ -803,13 +803,13 @@ PanelWindow {
                 spacing: 6
 
                 Text {
-                    text: "Apps & terminal follow " + root.themeName(root.system)
+                    text: I18n.t("Apps & terminal follow %1").arg(root.themeName(root.system))
                     color: pal.on_surface_variant
                     font.family: pal.fontSans
                     font.pixelSize: IslandState.ts(12)
                 }
                 Text {
-                    text: "Window frames, app and tray icons keep their own colours"
+                    text: I18n.t("Window frames, app and tray icons keep their own colours")
                     color: Qt.alpha(pal.on_surface_variant, 0.65)
                     font.family: pal.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -823,14 +823,14 @@ PanelWindow {
 
                 Text {
                     anchors.right: parent.right
-                    text: root.results.length + " wallpapers"
+                    text: I18n.n("%n wallpapers|%n wallpapers", root.results.length)
                     color: Qt.alpha(pal.on_surface_variant, 0.6)
                     font.family: pal.fontMono
                     font.pixelSize: 10
                 }
                 Text {
                     anchors.right: parent.right
-                    text: "⇥ theme  ·  ↵ apply  ·  ^R shuffle  ·  ^M monitor"
+                    text: I18n.t("⇥ theme  ·  ↵ apply  ·  ^R shuffle  ·  ^M monitor")
                     color: Qt.alpha(pal.on_surface_variant, 0.55)
                     font.family: pal.fontMono
                     font.pixelSize: 10

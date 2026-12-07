@@ -5,6 +5,7 @@ PKG_BASE=(
     gtk4
     gtksourceview5
     hyprland
+    hyprpm
     hypridle
     hyprlock
     hyprpicker

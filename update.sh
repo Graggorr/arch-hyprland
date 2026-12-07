@@ -34,6 +34,37 @@ mkdir -p "$STATE_DIR"
 exec 9>"$STATE_DIR/lock"
 flock -n 9 || { note "another update is running"; exit 0; }
 
+check_glass() {
+    hyprland_running || return 0
+    command -v jq >/dev/null 2>&1 || return 0
+    if glass_loaded; then
+        rm -f "$STATE_DIR/glass-notified"
+        return 0
+    fi
+    local key reason
+    if glass_enabled; then
+        if sudo -n true 2>/dev/null && hyprpm update </dev/null >/dev/null 2>&1; then
+            hyprpm reload -n >/dev/null 2>&1 || true
+            if glass_loaded; then
+                note "rebuilt the hyprglass plugin for the new Hyprland"
+                return 0
+            fi
+        fi
+        key="$(hyprctl version -j 2>/dev/null | jq -r '.commit // empty')"
+        reason="Hyprland was updated and the glass plugin needs a rebuild."
+    elif glass_added; then
+        return 0
+    else
+        key=missing
+        reason="The glass plugin is not installed yet."
+    fi
+    [ "$(cat "$STATE_DIR/glass-notified" 2>/dev/null || true)" = "$key" ] && return 0
+    notify "Liquid glass is off" "$reason Run $REPO_ROOT/install-glass.sh in a terminal."
+    printf '%s\n' "$key" > "$STATE_DIR/glass-notified"
+}
+
+check_glass || true
+
 if ! git -C "$REPO_ROOT" fetch --quiet origin; then
     warn "could not reach the repo — trying again on the next run"
     exit 0

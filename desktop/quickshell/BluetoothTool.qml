@@ -176,7 +176,7 @@ Item {
     Connections {
         target: root.sel ? root.sel.obj : null
         ignoreUnknownSignals: true
-        function onConnectionFailed(reason) { root.failMsg = "Couldn't connect"; }
+        function onConnectionFailed(reason) { root.failMsg = I18n.t("Couldn't connect"); }
     }
 
     Component.onCompleted: {
@@ -283,10 +283,10 @@ Item {
             anchors.horizontalCenter: orb.horizontalCenter
             anchors.top: orb.bottom
             anchors.topMargin: 8
-            text: !root.radioOn ? (root.mode === "bt" ? "Bluetooth is off"
-                                   : root.hasWifi ? "Wi-Fi is off" : "No network device")
-                : root.scanning ? "Scanning\u{2026}"
-                : root.nodes.length === 0 ? "Click to scan" : ""
+            text: !root.radioOn ? (root.mode === "bt" ? I18n.t("Bluetooth is off")
+                                   : root.hasWifi ? I18n.t("Wi-Fi is off") : I18n.t("No network device"))
+                : root.scanning ? I18n.t("Scanning…")
+                : root.nodes.length === 0 ? I18n.t("Click to scan") : ""
             color: Qt.alpha(root.theme.muted, 0.8)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(10)
@@ -453,7 +453,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: parent.text === ""
-                        text: "Password"
+                        text: I18n.t("Password")
                         color: Qt.alpha(root.theme.muted, 0.6)
                         font: parent.font
                     }
@@ -462,11 +462,11 @@ Item {
 
             Repeater {
                 model: root.sel === null ? []
-                     : [{ id: "act", label: root.sel.on ? "DISCONNECT"
-                                         : root.sel.busy ? "WORKING\u{2026}"
-                                         : (root.mode === "bt" && !root.sel.paired) ? "PAIR" : "CONNECT" }]
+                     : [{ id: "act", label: root.sel.on ? I18n.t("DISCONNECT")
+                                         : root.sel.busy ? I18n.t("WORKING…")
+                                         : (root.mode === "bt" && !root.sel.paired) ? I18n.t("PAIR") : I18n.t("CONNECT") }]
                        .concat(root.sel.known && !root.sel.on && !(root.mode === "net" && !root.hasWifi)
-                               ? [{ id: "forget", label: "FORGET" }] : [])
+                               ? [{ id: "forget", label: I18n.t("FORGET") }] : [])
 
                 Rectangle {
                     required property var modelData
@@ -524,7 +524,7 @@ Item {
             Repeater {
                 model: [
                     { id: "net", glyph: root.hasWifi ? "\u{f05a9}" : "\u{f0200}",
-                      label: root.hasWifi ? "Wi-Fi" : "Network" },
+                      label: root.hasWifi ? "Wi-Fi" : I18n.t("Network") },
                     { id: "bt", glyph: "\u{f00af}", label: "Bluetooth" }
                 ]
                 Item {

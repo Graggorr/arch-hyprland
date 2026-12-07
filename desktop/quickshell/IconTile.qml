@@ -82,7 +82,7 @@ Rectangle {
                 width: parent.width
                 visible: text !== ""
                 elide: Text.ElideRight
-                text: root.armed ? "click again" : root.sub
+                text: root.armed ? I18n.t("click again") : root.sub
                 color: root.armed ? root.theme.warn : Qt.alpha(root.theme.on_surface_variant, 0.85)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(9)

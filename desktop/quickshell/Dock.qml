@@ -246,7 +246,7 @@ PanelWindow {
     function activateItem(it) {
         const w = it.windows;
         if (w.length === 0) {
-            if (it.entry) it.entry.execute();
+            if (it.entry) I18n.launch(it.entry);
             return;
         }
         let cur = -1;
@@ -375,7 +375,7 @@ PanelWindow {
                         onClicked: (e) => {
                             if (moved) return;
                             if (e.button === Qt.MiddleButton) {
-                                if (slot.modelData.entry) slot.modelData.entry.execute();
+                                if (slot.modelData.entry) I18n.launch(slot.modelData.entry);
                             } else if (e.button === Qt.RightButton) {
                                 menu.open(slot);
                             } else {
@@ -389,10 +389,10 @@ PanelWindow {
                         theme: root.theme
                         body: {
                             const it = slot.modelData;
-                            const name = it.entry ? it.entry.name : it.appId;
+                            const name = it.entry ? I18n.appName(it.entry) : it.appId;
                             const w = it.windows;
                             if (w.length === 0) return name;
-                            return w.length === 1 ? name + "\n" + w[0].title : name + " — " + w.length + " windows";
+                            return w.length === 1 ? name + "\n" + w[0].title : I18n.n("%1 — %n windows|%1 — %n windows", w.length).arg(name);
                         }
                         anchor.item: slot
                         anchor.rect.y: -tip.implicitHeight - 10
@@ -426,11 +426,11 @@ PanelWindow {
         readonly property var actions: {
             const a = [];
             if (!it) return a;
-            if (it.entry) a.push({ id: "pin", label: it.pinned ? "Unpin from dock" : "Pin to dock",
+            if (it.entry) a.push({ id: "pin", label: it.pinned ? I18n.t("Unpin from dock") : I18n.t("Pin to dock"),
                                    glyph: it.pinned ? "\u{f0404}" : "\u{f0403}" });
-            if (it.entry) a.push({ id: "new", label: "New window", glyph: "\u{f0415}" });
-            if (it.windows.length === 1) a.push({ id: "close", label: "Close window", glyph: "\u{f0156}" });
-            else if (it.windows.length > 1) a.push({ id: "close", label: "Close all " + it.windows.length + " windows", glyph: "\u{f0156}" });
+            if (it.entry) a.push({ id: "new", label: I18n.t("New window"), glyph: "\u{f0415}" });
+            if (it.windows.length === 1) a.push({ id: "close", label: I18n.t("Close window"), glyph: "\u{f0156}" });
+            else if (it.windows.length > 1) a.push({ id: "close", label: I18n.n("Close all %n windows|Close all %n windows", it.windows.length), glyph: "\u{f0156}" });
             return a;
         }
 
@@ -451,7 +451,7 @@ PanelWindow {
             close();
             if (!item) return;
             if (id === "pin") root.setPinned(item, !item.pinned);
-            else if (id === "new") item.entry.execute();
+            else if (id === "new") I18n.launch(item.entry);
             else if (id === "close") item.windows.slice().forEach(w => w.close());
         }
 

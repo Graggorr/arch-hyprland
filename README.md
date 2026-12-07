@@ -49,6 +49,14 @@ Options:
 When it finishes, log out and choose **Hyprland (uwsm-managed)** on the login
 screen.
 
+Liquid glass on windows (the [hyprglass](https://github.com/hyprnux/hyprglass)
+plugin) is built with `hyprpm`, which needs Hyprland running. If you installed
+from a text console, run this once from a terminal in the new session:
+
+```bash
+~/arch-hyprland/install-glass.sh
+```
+
 ---
 
 ## First steps
@@ -182,6 +190,10 @@ Your changes are kept when the desktop updates.
 
 The desktop checks this repo for improvements every hour and applies them
 without touching your own changes. Apps update with the system (`yay -Syu`).
+
+After a Hyprland upgrade the glass plugin has to be rebuilt. The hourly update
+does it when sudo needs no password; otherwise it sends a notification and
+`~/arch-hyprland/install-glass.sh` rebuilds it.
 
 Turn updates off in **Settings → General → Desktop updates**, or:
 

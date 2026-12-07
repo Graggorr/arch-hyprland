@@ -146,7 +146,7 @@ Item {
                 Text {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Tray"
+                    text: I18n.t("Tray")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(11)
@@ -156,7 +156,7 @@ Item {
                 Text {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.items.length + " items"
+                    text: I18n.n("%n item|%n items", root.items.length)
                     color: Qt.alpha(root.theme.muted, 0.9)
                     font.family: root.theme.fontMono
                     font.pixelSize: 9
@@ -172,8 +172,8 @@ Item {
                     theme: root.theme
                     maxWidth: parent.width - 20
                     glyph: "\u{f1294}"
-                    title: "Tray is empty"
-                    sub: "Apps that use a tray icon show up here"
+                    title: I18n.t("Tray is empty")
+                    sub: I18n.t("Apps that use a tray icon show up here")
                 }
             }
 
@@ -324,7 +324,7 @@ Item {
                     Behavior on color { ColorAnimation { duration: 120 } }
                     Text {
                         anchors.centerIn: parent
-                        text: "Open"
+                        text: I18n.t("Open")
                         color: root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -352,7 +352,7 @@ Item {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "\u{f0141}  back"
+                    text: "\u{f0141}  " + I18n.t("back")
                     color: root.theme.accent
                     font.family: root.theme.fontMono
                     font.pixelSize: 10
@@ -363,7 +363,7 @@ Item {
 
             Text {
                 visible: root.selected !== null && root.entries.length === 0
-                text: "This item has no menu"
+                text: I18n.t("This item has no menu")
                 color: Qt.alpha(root.theme.muted, 0.7)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)

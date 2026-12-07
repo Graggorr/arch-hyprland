@@ -141,3 +141,5 @@ textbox {
     text-color:     @fg;
     vertical-align: 0.5;
 }
+
+@import "lang.rasi"

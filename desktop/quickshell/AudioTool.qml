@@ -59,7 +59,7 @@ Item {
 
     function nodeLabel(n) {
         if (!n) return "—";
-        return n.nickname || n.description || n.name || "device";
+        return n.nickname || n.description || n.name || I18n.t("device");
     }
 
     Process { id: brightProc }
@@ -77,7 +77,7 @@ Item {
             width: parent.width
             theme: root.theme
             glyph: root.sinkAudio && root.sinkAudio.muted ? "\u{f075f}" : "\u{f057e}"
-            label: "Volume"
+            label: I18n.t("Volume")
             muted: root.sinkAudio ? root.sinkAudio.muted : false
             value: root.sinkAudio ? root.sinkAudio.volume : 0
             valueText: root.sinkAudio ? Math.round(root.sinkAudio.volume * 100) + "%" : "—"
@@ -89,7 +89,7 @@ Item {
             width: parent.width
             theme: root.theme
             glyph: root.srcAudio && root.srcAudio.muted ? "\u{f036d}" : "\u{f036c}"
-            label: "Microphone"
+            label: I18n.t("Microphone")
             muted: root.srcAudio ? root.srcAudio.muted : false
             value: root.srcAudio ? root.srcAudio.volume : 0
             valueText: root.srcAudio ? Math.round(root.srcAudio.volume * 100) + "%" : "—"
@@ -100,8 +100,8 @@ Item {
         // ── devices ───────────────────────────────────────────────
         Repeater {
             model: [
-                { key: "out", label: "Output", glyph: "\u{f057e}" },
-                { key: "in",  label: "Input",  glyph: "\u{f036c}" }
+                { key: "out", label: I18n.t("Output"), glyph: "\u{f057e}" },
+                { key: "in",  label: I18n.c("io", "Input"),  glyph: "\u{f036c}" }
             ]
 
             Column {
@@ -131,7 +131,7 @@ Item {
                                   ? "\u{f02cb}" : "\u{f04c3}")
                                : "\u{f036c}"
                         label: root.nodeLabel(modelData)
-                        sub: modelData === devCol.current ? "in use" : ""
+                        sub: modelData === devCol.current ? I18n.t("in use") : ""
                         on: modelData === devCol.current
                         onClicked: {
                             if (devCol.isOut)
@@ -154,8 +154,8 @@ Item {
             height: 46
             theme: root.theme
             glyph: "\u{f0554}"
-            label: "Audio settings"
-            sub: "per-app streams and profiles in pwvucontrol"
+            label: I18n.t("Audio settings")
+            sub: I18n.t("per-app streams and profiles in pwvucontrol")
             onClicked: {
                 // setsid so it outlives a shell reload, and the card gets
                 // out of the way of the window it just launched.
@@ -174,7 +174,7 @@ Item {
             width: parent.width
             theme: root.theme
             glyph: "\u{f00df}"
-            label: "Display"
+            label: I18n.t("Display")
             value: brightness.level
             valueText: Math.round(brightness.level * 100) + "%"
 

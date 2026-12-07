@@ -65,7 +65,7 @@ for line in sys.stdin:
     if   age <  3600: when = f"{int(age//60)}m ago"
     elif age < 86400: when = f"{int(age//3600)}h ago"
     else:             when = time.strftime("%d %b", time.localtime(ts))
-    shots.append({"path": path, "name": os.path.basename(path), "when": when})
+    shots.append({"path": path, "name": os.path.basename(path), "when": when, "ts": ts})
 colors = []
 cf = os.path.expanduser(os.environ.get("COLOR_FILE", ""))
 if cf and os.path.exists(cf):

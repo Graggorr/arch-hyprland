@@ -150,7 +150,7 @@ Item {
             return;
         }
         if (root.playerEntry) {
-            root.playerEntry.execute();
+            I18n.launch(root.playerEntry);
             IslandState.closeCard();
         }
     }
@@ -206,8 +206,8 @@ Item {
         visible: !root.active
         theme: root.theme
         glyph: "\u{f075a}"
-        title: "Nothing playing"
-        sub: "Start something and it shows up here"
+        title: I18n.t("Nothing playing")
+        sub: I18n.t("Start something and it shows up here")
     }
 
     Column {
@@ -408,7 +408,7 @@ Item {
             visible: root.volSupported
             height: visible ? implicitHeight : 0
             theme: root.theme
-            label: root.player ? root.player.identity : "Player"
+            label: root.player ? root.player.identity : I18n.t("Player")
             glyph: root.volMuted ? "\u{f075f}" : "\u{f057e}"
             muted: root.volMuted
             value: root.volSupported ? root.player.volume : 0

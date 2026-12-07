@@ -171,7 +171,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 46
                     horizontalAlignment: Text.AlignRight
-                    text: root.muted && root.mode === "mic" ? "off" : Math.round(root.level * 100) + "%"
+                    text: root.muted && root.mode === "mic" ? I18n.t("off") : Math.round(root.level * 100) + "%"
                     color: root.muted ? root.theme.on_surface_variant : root.theme.on_surface
                     font.family: root.theme.fontMono
                     font.pixelSize: 14

@@ -44,9 +44,9 @@ Item {
     function hdrNote(name) {
         const c = root.hdrCaps[name];
         if (!c || !c.hdr)
-            return root.hdrProbeOk ? "HDR not advertised by this panel"
-                                   : "HDR capability unknown";
-        return "HDR10 \u{00b7} PQ \u{00b7} ~" + c.nits + " nits \u{00b7} " + c.bpc + "-bit";
+            return root.hdrProbeOk ? I18n.t("HDR not advertised by this panel")
+                                   : I18n.t("HDR capability unknown");
+        return I18n.t("HDR10 · PQ · ~%1 nits · %2-bit").arg(c.nits).arg(c.bpc);
     }
 
     function reload() {
@@ -235,7 +235,7 @@ Item {
                             spacing: 1
                             Text {
                                 text: monCol.modelData.name
-                                      + (monCol.modelData.focused ? "  ·  focused" : "")
+                                      + (monCol.modelData.focused ? "  ·  " + I18n.t("focused") : "")
                                 color: root.theme.fg
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(12)
@@ -340,7 +340,7 @@ Item {
                         height: 26
                         verticalAlignment: Text.AlignVCenter
                         rightPadding: 6
-                        text: "SDR brightness"
+                        text: I18n.t("SDR brightness")
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -390,7 +390,7 @@ Item {
                         height: 26
                         verticalAlignment: Text.AlignVCenter
                         rightPadding: 6
-                        text: "Scale"
+                        text: I18n.t("Scale")
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -501,14 +501,14 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
                     Text {
-                        text: "Night light"
+                        text: I18n.t("Night light")
                         color: root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
                         font.weight: Font.DemiBold
                     }
                     Text {
-                        text: "hyprsunset · every display"
+                        text: I18n.t("hyprsunset · every display")
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(9)
@@ -531,7 +531,7 @@ Item {
             width: parent.width
             theme: root.theme
             glyph: "\u{f18d7}"
-            label: "Temperature"
+            label: I18n.t("Temperature")
             value: (6500 - root.nlTemp) / 4000
             valueText: Math.round(root.nlTemp) + "K"
             onMoved: (v) => root.nlSetTemp(6500 - v * 4000)
@@ -540,7 +540,7 @@ Item {
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: "Runtime only — the boot layout stays whatever hyprland.lua says, so nothing here can survive a restart wrong."
+            text: I18n.t("Runtime only — the boot layout stays whatever hyprland.lua says, so nothing here can survive a restart wrong.")
             color: Qt.alpha(root.theme.muted, 0.6)
             font.family: root.theme.fontMono
             font.pixelSize: 9

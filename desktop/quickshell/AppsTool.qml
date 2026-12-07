@@ -27,10 +27,10 @@ Item {
     // whole card instead of being a stray row under the apps.
     property string mode: "apps"
     readonly property var modes: [
-        { id: "apps",      glyph: "\u{f003b}", name: "Apps",       key: "" },
-        { id: "calc",      glyph: "\u{f00ec}", name: "Calculator", key: "=" },
-        { id: "clipboard", glyph: "\u{f0192}", name: "Clipboard",  key: ":" },
-        { id: "run",       glyph: "\u{f0bdf}", name: "Run",        key: ">" }
+        { id: "apps",      glyph: "\u{f003b}", name: I18n.t("Apps"),       key: "" },
+        { id: "calc",      glyph: "\u{f00ec}", name: I18n.t("Calculator"), key: "=" },
+        { id: "clipboard", glyph: "\u{f0192}", name: I18n.t("Clipboard"),  key: ":" },
+        { id: "run",       glyph: "\u{f0bdf}", name: I18n.t("Run"),        key: ">" }
     ]
 
     function setMode(m) {
@@ -100,24 +100,26 @@ Item {
     readonly property var commands: {
         const scr = IslandState.toolScreen;
         const out = [
-            { glyph: "\u{f0493}", name: "Settings", comment: "Shell settings window",
+            { glyph: "\u{f0493}", name: I18n.t("Settings"), en: "Settings", comment: I18n.t("Shell settings window"),
               act: () => { IslandState.closeCard(); IslandState.openSettings(); } },
-            { glyph: "\u{f0e09}", name: "Wallpapers", comment: "Browse the wallpapers of a theme",
+            { glyph: "\u{f0e09}", name: I18n.t("Wallpapers"), en: "Wallpapers", comment: I18n.t("Browse the wallpapers of a theme"),
               act: () => { IslandState.closeCard(); IslandState.openWallpapers(""); } },
-            { glyph: "\u{f033e}", name: "Lock screen", comment: "Lock the session now",
+            { glyph: "\u{f033e}", name: I18n.t("Lock screen"), en: "Lock screen", comment: I18n.t("Lock the session now"),
               act: () => { IslandState.closeCard(); IslandState.requestLock(); } },
-            { glyph: "\u{f009b}", name: IslandState.cfg.dnd ? "Silent mode off" : "Silent mode on",
-              comment: IslandState.cfg.dnd ? "Toasts and app sounds come back" : "Toasts and app sounds stop; history still collects",
+            { glyph: "\u{f009b}", name: IslandState.cfg.dnd ? I18n.t("Silent mode off") : I18n.t("Silent mode on"),
+              en: IslandState.cfg.dnd ? "Silent mode off" : "Silent mode on",
+              comment: IslandState.cfg.dnd ? I18n.t("Toasts and app sounds come back") : I18n.t("Toasts and app sounds stop; history still collects"),
               act: () => { IslandState.setPref("dnd", !IslandState.cfg.dnd); IslandState.closeCard(); } },
-            { glyph: "\u{f0379}", name: IslandState.notch ? "Switch to island" : "Switch to notch",
-              comment: "Top centre shape",
+            { glyph: "\u{f0379}", name: IslandState.notch ? I18n.t("Switch to island") : I18n.t("Switch to notch"),
+              en: IslandState.notch ? "Switch to island" : "Switch to notch",
+              comment: I18n.t("Top centre shape"),
               act: () => { IslandState.toggleMode(); IslandState.closeCard(); } }
         ];
         const tools = IslandState.tools;
         for (let i = 0; i < tools.length; i++) {
             const t = tools[i];
             if (t.id === "apps" || t.needs) continue;
-            out.push({ glyph: t.glyph, name: t.name, comment: "Open in the island",
+            out.push({ glyph: t.glyph, name: t.name, comment: I18n.t("Open in the island"),
                        act: () => IslandState.openTool(t.id, scr) });
         }
         return out;
@@ -131,8 +133,8 @@ Item {
             if (q.length === 0) return c;
             const starts = [], rest = [];
             for (let i = 0; i < c.length; i++) {
-                if (IslandState.searchPrefix(c[i].name, q)) starts.push(c[i]);
-                else if (IslandState.searchHit(c[i].name + " " + c[i].comment, q)) rest.push(c[i]);
+                if (IslandState.searchPrefix(c[i].name, q) || (c[i].en && IslandState.searchPrefix(c[i].en, q))) starts.push(c[i]);
+                else if (IslandState.searchHit(c[i].name + " " + (c[i].en || "") + " " + c[i].comment, q)) rest.push(c[i]);
             }
             return starts.concat(rest);
         }
@@ -143,15 +145,16 @@ Item {
             const a = all[i];
             if (a.noDisplay) continue;
             if (q.length === 0) { out.push(a); continue; }
-            if (IslandState.searchHit(a.name + " " + (a.genericName || "") + " " + (a.comment || ""), q)) out.push(a);
+            if (IslandState.searchHit(a.name + " " + (a.genericName || "") + " " + (a.comment || "") + " "
+                    + I18n.appName(a) + " " + (I18n.appGeneric(a) || "") + " " + (I18n.appComment(a) || ""), q)) out.push(a);
         }
         out.sort((x, y) => {
             if (q.length !== 0) {
-                const xs = IslandState.searchPrefix(x.name, q) ? 0 : 1;
-                const ys = IslandState.searchPrefix(y.name, q) ? 0 : 1;
+                const xs = IslandState.searchPrefix(x.name, q) || IslandState.searchPrefix(I18n.appName(x), q) ? 0 : 1;
+                const ys = IslandState.searchPrefix(y.name, q) || IslandState.searchPrefix(I18n.appName(y), q) ? 0 : 1;
                 if (xs !== ys) return xs - ys;
             }
-            return x.name.localeCompare(y.name);
+            return I18n.appName(x).localeCompare(I18n.appName(y));
         });
         return out;
     }
@@ -197,7 +200,7 @@ Item {
         const entry = root.results[i];
         const tl = forceNew ? null : runningToplevel(entry);
         if (tl) Hyprland.dispatch('hl.dsp.focus({ window = "address:0x' + tl.address + '" })');
-        else entry.execute();
+        else I18n.launch(entry);
         IslandState.closeCard();
     }
 
@@ -262,9 +265,9 @@ Item {
                 Text {
                     anchors.fill: parent
                     visible: search.text === ""
-                    text: root.mode === "calc" ? "Calculate…  12*8 · 10 km to mi · 20 usd to eur · 100 + 10%"
-                        : root.mode === "run" ? "Run a shell command…"
-                        : "Search applications…   = calc  ·  > run  ·  : clipboard"
+                    text: root.mode === "calc" ? I18n.t("Calculate…  12*8 · 10 km to mi · 20 usd to eur · 100 + 10%")
+                        : root.mode === "run" ? I18n.t("Run a shell command…")
+                        : I18n.t("Search applications…   = calc  ·  > run  ·  : clipboard")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.70)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(14)
@@ -308,7 +311,9 @@ Item {
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.mode === "calc" ? "qalc"
-                    : root.results.length + (root.query !== "" ? " found" : root.mode === "run" ? " commands" : " apps")
+                    : (root.query !== "" ? I18n.n("%n found|%n found", root.results.length)
+                       : root.mode === "run" ? I18n.n("%n commands|%n commands", root.results.length)
+                       : I18n.n("%n apps|%n apps", root.results.length))
                 color: Qt.alpha(root.theme.on_surface_variant, 0.70)
                 font.family: root.theme.fontMono
                 font.pixelSize: 10
@@ -407,7 +412,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.calcCopied ? "copied" : (root.results.length === 0 ? "↵ copy" : "= for more")
+                text: root.calcCopied ? I18n.t("copied") : (root.results.length === 0 ? I18n.t("↵ copy") : I18n.t("= for more"))
                 color: root.calcCopied ? root.theme.success : Qt.alpha(root.theme.on_surface_variant, 0.75)
                 font.family: root.theme.fontMono
                 font.pixelSize: 10
@@ -421,7 +426,7 @@ Item {
 
         Text {
             visible: root.results.length === 0 && root.mode !== "calc" && !inlineCalc.visible
-            text: "Nothing matches"
+            text: I18n.t("Nothing matches")
             color: Qt.alpha(root.theme.on_surface_variant, 0.7)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(12)
@@ -451,7 +456,7 @@ Item {
                     spacing: 2
                     Text {
                         width: parent.width
-                        text: root.calcFor !== "" && root.calcResult !== "" ? root.calcFor : "Type an expression"
+                        text: root.calcFor !== "" && root.calcResult !== "" ? root.calcFor : I18n.t("Type an expression")
                         elide: Text.ElideRight
                         color: Qt.alpha(root.theme.on_surface_variant, 0.8)
                         font.family: root.theme.fontSans
@@ -473,7 +478,7 @@ Item {
                     anchors.top: parent.top
                     anchors.margins: 12
                     visible: root.calcResult !== ""
-                    text: root.calcCopied ? "copied" : "↵ copy"
+                    text: root.calcCopied ? I18n.t("copied") : I18n.t("↵ copy")
                     color: root.calcCopied ? root.theme.success : Qt.alpha(root.theme.on_surface_variant, 0.7)
                     font.family: root.theme.fontMono
                     font.pixelSize: 10
@@ -487,7 +492,7 @@ Item {
 
             Text {
                 visible: root.calcHistory.length > 0
-                text: "Recent"
+                text: I18n.t("Recent")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.7)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -604,7 +609,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: row.modelData.name
+                        text: row.modelData.act ? row.modelData.name : I18n.appName(row.modelData)
                         color: row.isSelected ? root.theme.on_secondary_container : root.theme.on_surface
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(13)
@@ -613,7 +618,8 @@ Item {
                     }
                     Text {
                         width: parent.width
-                        text: row.modelData.comment || row.modelData.genericName || ""
+                        text: row.modelData.act ? (row.modelData.comment || "")
+                            : (I18n.appComment(row.modelData) || I18n.appGeneric(row.modelData) || "")
                         visible: text !== ""
                         color: row.isSelected ? Qt.alpha(root.theme.on_secondary_container, 0.75)
                                               : Qt.alpha(root.theme.on_surface_variant, 0.85)
@@ -650,9 +656,9 @@ Item {
             width: parent.width
             height: 14
             horizontalAlignment: Text.AlignRight
-            text: root.mode === "calc" ? "↵ copy   ·   ⌫ on empty back to apps   ·   ctrl+tab next mode"
-                : root.mode === "run" ? "↵ run   ·   ⌫ on empty back to apps   ·   ctrl+tab next mode"
-                : "↵ open   ·   ctrl+↵ new window   ·   ctrl+tab mode   ·   esc close"
+            text: root.mode === "calc" ? I18n.t("↵ copy   ·   ⌫ on empty back to apps   ·   ctrl+tab next mode")
+                : root.mode === "run" ? I18n.t("↵ run   ·   ⌫ on empty back to apps   ·   ctrl+tab next mode")
+                : I18n.t("↵ open   ·   ctrl+↵ new window   ·   ctrl+tab mode   ·   esc close")
             color: Qt.alpha(root.theme.on_surface_variant, 0.60)
             font.family: root.theme.fontMono
             font.pixelSize: 10

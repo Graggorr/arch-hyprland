@@ -90,7 +90,7 @@ Item {
         root.run(["target", on ? String(t) : "off"]);
     }
     readonly property string statusLine: IslandState.stationKnown ? IslandState.stationStatus
-        : "No station configured · run oukitel login"
+        : I18n.t("No station configured · run oukitel login")
     function pctColor(p) {
         return IslandState.batteryColor(p < 0 ? -1 : p / 100, false, root.theme);
     }
@@ -139,7 +139,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 3
                 Text {
-                    text: root.st.name || "Power station"
+                    text: root.st.name || I18n.t("Power station")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(13)
@@ -173,13 +173,13 @@ Item {
 
             Repeater {
                 model: [
-                    { glyph: "\u{f192d}", label: "Input", value: Math.round(root.inW) + " W",
+                    { glyph: "\u{f192d}", label: I18n.c("io", "Input"), value: Math.round(root.inW) + " W",
                       sub: "AC " + Math.round(root.st.ac_in_w || 0) + " · DC " + Math.round(root.st.dc_in_w || 0) },
-                    { glyph: "\u{f192c}", label: "Output", value: Math.round(root.outW) + " W",
-                      sub: IslandState.stationRuntime ? (IslandState.stationOnBattery ? "" : "backup ") + IslandState.stationRuntime : "" },
-                    { glyph: "\u{f06a5}", label: "AC out",
+                    { glyph: "\u{f192c}", label: I18n.t("Output"), value: Math.round(root.outW) + " W",
+                      sub: IslandState.stationRuntime ? (IslandState.stationOnBattery ? IslandState.stationRuntime : I18n.t("backup %1").arg(IslandState.stationRuntime)) : "" },
+                    { glyph: "\u{f06a5}", label: I18n.t("AC out"),
                       value: Math.round(((root.st.raw || {})["6"] || {})["2"] || 0) + " W",
-                      sub: root.sw("ac") ? "outlets on" : "outlets off" }
+                      sub: root.sw("ac") ? I18n.t("outlets on") : I18n.t("outlets off") }
                 ]
                 Rectangle {
                     required property var modelData
@@ -219,8 +219,8 @@ Item {
 
         Repeater {
             model: [
-                { id: "ac",  glyph: "\u{f06a5}", name: "AC outlets" },
-                { id: "dc",  glyph: "\u{f010b}", name: "DC / car port" },
+                { id: "ac",  glyph: "\u{f06a5}", name: I18n.t("AC outlets") },
+                { id: "dc",  glyph: "\u{f010b}", name: I18n.t("DC / car port") },
                 { id: "usb", glyph: "\u{f11f0}", name: "USB" }
             ]
             Rectangle {
@@ -273,17 +273,17 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 1
                         Text {
-                            text: "\u{f0084}   Charge limit"
+                            text: "\u{f0084}   " + I18n.t("Charge limit")
                             color: root.theme.fg
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(12)
                             font.weight: Font.DemiBold
                         }
                         Text {
-                            text: !root.limitOn ? "Charges to 100%"
-                                : root.fullCharge ? "Charges to 100% · charger at full power"
-                                : root.st.holding ? "Holding at " + root.target + "% · trickles ~90 W"
-                                : "Stops charging at " + root.target + "%"
+                            text: !root.limitOn ? I18n.t("Charges to 100%")
+                                : root.fullCharge ? I18n.t("Charges to 100% · charger at full power")
+                                : root.st.holding ? I18n.t("Holding at %1% · trickles ~90 W").arg(root.target)
+                                : I18n.t("Stops charging at %1%").arg(root.target)
                             color: Qt.alpha(root.theme.on_surface_variant, 0.75)
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(9)
@@ -337,9 +337,9 @@ Item {
             theme: root.theme
             opacity: root.online && !root.fullCharge ? 1 : 0.5
             enabled: !root.fullCharge
-            label: "AC charge power"
+            label: I18n.t("AC charge power")
             glyph: "\u{f0084}"
-            valueText: root.fullCharge ? "100% · limit at 100%" : root.chargeLimit + "%"
+            valueText: root.fullCharge ? I18n.t("100% · limit at 100%") : root.chargeLimit + "%"
             value: (root.chargeLimit - 3) / 97
             onMoved: (v) => {
                 if (!root.online || root.fullCharge) return;
@@ -381,7 +381,7 @@ Item {
                 anchors.margins: 18
                 spacing: 8
                 Text {
-                    text: "\u{f0026}   Turn off AC outlets?"
+                    text: "\u{f0026}   " + I18n.t("Turn off AC outlets?")
                     color: root.theme.warn
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(13)
@@ -390,8 +390,8 @@ Item {
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    text: "Everything on the station's AC outlets loses power at once, this PC included ("
-                          + Math.round(((root.st.raw || {})["6"] || {})["2"] || 0) + " W drawn now). Unsaved work will be lost."
+                    text: I18n.t("Everything on the station's AC outlets loses power at once, this PC included (%1 W drawn now). Unsaved work will be lost.")
+                          .arg(Math.round(((root.st.raw || {})["6"] || {})["2"] || 0))
                     color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -402,8 +402,8 @@ Item {
                     spacing: 8
                     Repeater {
                         model: [
-                            { label: "Cancel", danger: false },
-                            { label: "Turn off", danger: true }
+                            { label: I18n.t("Cancel"), danger: false },
+                            { label: I18n.t("Turn off"), danger: true }
                         ]
                         Rectangle {
                             required property var modelData

@@ -223,13 +223,13 @@ Item {
         "grave": "`", "minus": "-", "equal": "=", "comma": ",", "period": ".", "semicolon": ";",
         "backslash": "\\", "bracketleft": "[", "bracketright": "]",
         "left": "←", "right": "→", "up": "↑", "down": "↓", "Prior": "Page Up", "Next": "Page Down",
-        "XF86AudioRaiseVolume": "Volume up", "XF86AudioLowerVolume": "Volume down",
-        "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mic mute", "XF86AudioPlay": "Play",
-        "XF86AudioNext": "Next track", "XF86AudioPrev": "Previous track", "XF86AudioStop": "Stop",
-        "XF86MonBrightnessUp": "Brightness up", "XF86MonBrightnessDown": "Brightness down"
+        "XF86AudioRaiseVolume": I18n.t("Volume up"), "XF86AudioLowerVolume": I18n.t("Volume down"),
+        "XF86AudioMute": I18n.t("Mute"), "XF86AudioMicMute": I18n.t("Mic mute"), "XF86AudioPlay": I18n.t("Play"),
+        "XF86AudioNext": I18n.t("Next track"), "XF86AudioPrev": I18n.t("Previous track"), "XF86AudioStop": I18n.t("Stop"),
+        "XF86MonBrightnessUp": I18n.t("Brightness up"), "XF86MonBrightnessDown": I18n.t("Brightness down")
     })
     function prettyKeys(k) {
-        if (k === "") return "Not set";
+        if (k === "") return I18n.t("Not set");
         return k.split("+").map(s => {
             const t = s.trim();
             return root.pretty[t] || t;
@@ -289,15 +289,15 @@ Item {
                 id: titleCol
                 spacing: 2
                 Text {
-                    text: "Keybinds"
+                    text: I18n.t("Keybinds")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(13)
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "Profile " + root.activeProfile + " · "
-                        + (root.changedCount === 0 ? "all at their defaults" : root.changedCount + " changed from the defaults")
+                    text: I18n.t("Profile %1").arg(root.activeProfile === "Default" ? I18n.t("Default") : root.activeProfile) + " · "
+                        + (root.changedCount === 0 ? I18n.t("all at their defaults") : I18n.n("%n changed from the defaults|%n changed from the defaults", root.changedCount))
                     color: Qt.alpha(root.theme.on_surface_variant, 0.8)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -314,7 +314,7 @@ Item {
                 Text {
                     id: resetAllText
                     anchors.centerIn: parent
-                    text: "Reset all"
+                    text: I18n.t("Reset all")
                     color: root.theme.on_surface
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(11)
@@ -349,7 +349,7 @@ Item {
                     spacing: 6
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: pchip.modelData
+                        text: pchip.modelData === "Default" ? I18n.t("Default") : pchip.modelData
                         color: pchip.on ? root.theme.on_secondary_container : root.theme.on_surface
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -381,7 +381,7 @@ Item {
             Text {
                 id: newText
                 anchors.centerIn: parent
-                text: "+ Save as new profile"
+                text: "+ " + I18n.t("Save as new profile")
                 color: Qt.alpha(root.theme.on_surface, 0.8)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -411,7 +411,7 @@ Item {
                 Text {
                     visible: nameInput.text === ""
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Profile name, Enter to save"
+                    text: I18n.t("Profile name, Enter to save")
                     color: Qt.alpha(root.theme.on_surface, 0.4)
                     font: nameInput.font
                 }
@@ -447,7 +447,7 @@ Item {
                 visible: root.groups.length === 0
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "No keybind list yet. It is written by ~/.config/hypr/binds.lua when Hyprland loads it — reload Hyprland (Super + Ctrl + R)."
+                text: I18n.t("No keybind list yet. It is written by ~/.config/hypr/binds.lua when Hyprland loads it — reload Hyprland (Super + Ctrl + R).")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.8)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -466,7 +466,7 @@ Item {
                         topPadding: 8
                         bottomPadding: 2
                         leftPadding: 4
-                        text: group.modelData.name
+                        text: I18n.t(group.modelData.name)
                         color: root.theme.primary
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -500,7 +500,7 @@ Item {
                                 Text {
                                     width: parent.width
                                     elide: Text.ElideRight
-                                    text: row.modelData.label
+                                    text: I18n.t(row.modelData.label)
                                     color: root.theme.fg
                                     font.family: root.theme.fontSans
                                     font.pixelSize: IslandState.ts(12)
@@ -510,7 +510,7 @@ Item {
                                     visible: row.clash !== null
                                     width: parent.width
                                     elide: Text.ElideRight
-                                    text: row.clash ? "Same keys as: " + row.clash.join(", ") : ""
+                                    text: row.clash ? I18n.t("Same keys as: %1").arg(row.clash.map(l => I18n.t(l)).join(", ")) : ""
                                     color: root.theme.warn
                                     font.family: root.theme.fontSans
                                     font.pixelSize: IslandState.ts(10)
@@ -560,7 +560,7 @@ Item {
                                     Text {
                                         id: chipText
                                         anchors.centerIn: parent
-                                        text: row.recording ? "Press keys…" : root.prettyKeys(row.modelData.keys)
+                                        text: row.recording ? I18n.t("Press keys…") : root.prettyKeys(row.modelData.keys)
                                         color: row.recording ? root.theme.on_primary_container
                                              : row.changed ? root.theme.on_secondary_container
                                              : row.modelData.keys === "" ? Qt.alpha(root.theme.on_surface, 0.45)
@@ -619,7 +619,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     leftPadding: 2
                                     width: 78
-                                    text: "+ " + row.modelData.suffix
+                                    text: "+ " + I18n.t(row.modelData.suffix)
                                     color: Qt.alpha(root.theme.on_surface, 0.6)
                                     font.family: root.theme.fontMono
                                     font.pixelSize: IslandState.ts(11)
@@ -638,8 +638,8 @@ Item {
         width: parent.width
         wrapMode: Text.WordWrap
         text: root.capturing !== ""
-            ? "Press the new shortcut · Esc cancels · Backspace removes it · other shortcuts are paused until you finish"
-            : "Click a shortcut to record a new one · the arrow restores the default · changes apply at once and survive desktop updates"
+            ? I18n.t("Press the new shortcut · Esc cancels · Backspace removes it · other shortcuts are paused until you finish")
+            : I18n.t("Click a shortcut to record a new one · the arrow restores the default · changes apply at once and survive desktop updates")
         color: Qt.alpha(root.theme.on_surface_variant, 0.55)
         font.family: root.theme.fontMono
         font.pixelSize: 9

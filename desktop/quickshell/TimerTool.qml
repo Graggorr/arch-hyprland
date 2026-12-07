@@ -190,7 +190,7 @@ Item {
                         anchors.left: hourWheel.right
                         anchors.leftMargin: 7
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "h"
+                        text: I18n.t("h")
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -213,7 +213,7 @@ Item {
                         anchors.left: minWheel.right
                         anchors.leftMargin: 7
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "m"
+                        text: I18n.t("m")
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -236,7 +236,7 @@ Item {
                         anchors.left: secWheel.right
                         anchors.leftMargin: 7
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "s"
+                        text: I18n.t("s")
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -255,11 +255,11 @@ Item {
 
             Repeater {
                 model: [
-                    { label: "1m", secs: 60 },
-                    { label: "5m", secs: 300 },
-                    { label: "10m", secs: 600 },
-                    { label: "25m", secs: 1500 },
-                    { label: "45m", secs: 2700 }
+                    { label: I18n.t("%1m").arg(1), secs: 60 },
+                    { label: I18n.t("%1m").arg(5), secs: 300 },
+                    { label: I18n.t("%1m").arg(10), secs: 600 },
+                    { label: I18n.t("%1m").arg(25), secs: 1500 },
+                    { label: I18n.t("%1m").arg(45), secs: 2700 }
                 ]
                 Rectangle {
                     required property var modelData
@@ -314,8 +314,8 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.picked > 0 ? "Start " + IslandState.timerFmt(root.picked)
-                                          : "Start"
+                    text: root.picked > 0 ? I18n.t("Start %1").arg(IslandState.timerFmt(root.picked))
+                                          : I18n.t("Start")
                     color: root.theme.tertiary
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(12)
@@ -371,8 +371,8 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.done
-                        ? (IslandState.timerAlarming ? "ringing" : "done")
-                        : (IslandState.timerRunning ? "running" : "paused")
+                        ? (IslandState.timerAlarming ? I18n.t("ringing") : I18n.t("done"))
+                        : (IslandState.timerRunning ? I18n.t("running") : I18n.t("paused"))
                     color: root.done
                         ? Qt.alpha(root.theme.tertiary, 0.6 + 0.4 * root.donePulse)
                         : Qt.alpha(root.theme.muted, 0.9)
@@ -385,7 +385,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "of " + IslandState.timerFmt(IslandState.timerTotal)
+            text: I18n.t("of %1").arg(IslandState.timerFmt(IslandState.timerTotal))
             color: Qt.alpha(root.theme.muted, 0.75)
             font.family: root.theme.fontMono
             font.pixelSize: 11
@@ -419,8 +419,8 @@ Item {
                         // A finished timer used to leave this button dead —
                         // toggle refuses to resume from zero. Repeating the
                         // length you just ran is the only thing it can mean.
-                        text: root.done ? "Repeat"
-                            : (IslandState.timerRunning ? "Pause" : "Start")
+                        text: root.done ? I18n.t("Repeat")
+                            : (IslandState.timerRunning ? I18n.t("Pause") : I18n.t("Start"))
                         color: root.theme.tertiary
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -455,7 +455,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Reset"
+                        text: I18n.t("Reset")
                         color: root.theme.muted
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)

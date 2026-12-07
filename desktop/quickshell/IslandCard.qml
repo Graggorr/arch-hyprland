@@ -356,7 +356,7 @@ PopupWindow {
                             anchors.left: hdrClock.right
                             anchors.leftMargin: 10 - 8 * (1 - root.dateIn)
                             anchors.baseline: hdrClock.baseline
-                            text: Qt.formatDateTime(hdrClk.date, "dddd, d MMMM")
+                            text: I18n.date(hdrClk.date, "dddd, d MMMM")
                             color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(12)
@@ -386,7 +386,7 @@ PopupWindow {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: root.faceInfo ? root.faceInfo.name : "Control Center"
+                            text: root.faceInfo ? root.faceInfo.name : I18n.t("Control Center")
                             color: root.theme.on_surface
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(13)

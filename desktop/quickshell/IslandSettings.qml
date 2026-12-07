@@ -21,7 +21,7 @@ FloatingWindow {
     property string query: ""
     property string section: "general"
 
-    title: "Settings"
+    title: I18n.t("Settings")
     visible: false
     implicitWidth: 820
     implicitHeight: 560
@@ -36,25 +36,25 @@ FloatingWindow {
     // the top of the screen from the outside in, the rest of the desktop,
     // the hardware, and input last. `group` heads a run in the sidebar.
     readonly property var sections: [
-        { id: "general",  glyph: "\u{f062e}", name: "General",        group: "" },
-        { id: "menubar",  glyph: "\u{f06fc}", name: "Menu bar",       group: "Top bar" },
-        { id: "mode",     glyph: "\u{f0379}", name: "Notch",          group: "Top bar" },
-        { id: "pill",     glyph: "\u{f0150}", name: "Pill",           group: "Top bar" },
-        { id: "island",   glyph: "\u{f0cb5}", name: "Bar & Shape",    group: "Top bar" },
-        { id: "card",     glyph: "\u{f0b33}", name: "Card",           group: "Top bar" },
-        { id: "cc",       glyph: "\u{f0570}", name: "Control Center", group: "Top bar" },
-        { id: "tray",     glyph: "\u{f168e}", name: "Tray",           group: "Top bar" },
-        { id: "monitor",  glyph: "\u{f04c5}", name: "Monitoring",     group: "Hardware" },
-        { id: "dock",     glyph: "\u{f10a9}", name: "Dock",           group: "Desktop" },
-        { id: "gaps",     glyph: "\u{f1487}", name: "Gaps",           group: "Desktop" },
-        { id: "corners",  glyph: "\u{f0607}", name: "Corners",        group: "Desktop" },
-        { id: "type",     glyph: "\u{f0284}", name: "Font",           group: "Desktop" },
-        { id: "displays", glyph: "\u{f037a}", name: "Displays",       group: "Hardware" },
-        { id: "sound",    glyph: "\u{f057e}", name: "Sound",          group: "Hardware" },
-        { id: "status",   glyph: "\u{f0079}", name: "Devices",        group: "Hardware" },
-        { id: "station",  glyph: "\u{f1901}", name: "Power station",  group: "Hardware" },
-        { id: "keys",     glyph: "\u{f030c}", name: "Keybinds",       group: "Input" },
-        { id: "behavior", glyph: "\u{f0493}", name: "Behavior",       group: "Input" }
+        { id: "general",  glyph: "\u{f062e}", name: I18n.t("General"),        group: "" },
+        { id: "menubar",  glyph: "\u{f06fc}", name: I18n.t("Menu bar"),       group: I18n.t("Top bar") },
+        { id: "mode",     glyph: "\u{f0379}", name: I18n.t("Notch"),          group: I18n.t("Top bar") },
+        { id: "pill",     glyph: "\u{f0150}", name: I18n.t("Pill"),           group: I18n.t("Top bar") },
+        { id: "island",   glyph: "\u{f0cb5}", name: I18n.t("Bar & Shape"),    group: I18n.t("Top bar") },
+        { id: "card",     glyph: "\u{f0b33}", name: I18n.t("Card"),           group: I18n.t("Top bar") },
+        { id: "cc",       glyph: "\u{f0570}", name: I18n.t("Control Center"), group: I18n.t("Top bar") },
+        { id: "tray",     glyph: "\u{f168e}", name: I18n.t("Tray"),           group: I18n.t("Top bar") },
+        { id: "monitor",  glyph: "\u{f04c5}", name: I18n.t("Monitoring"),     group: I18n.t("Hardware") },
+        { id: "dock",     glyph: "\u{f10a9}", name: I18n.t("Dock"),           group: I18n.t("Desktop") },
+        { id: "gaps",     glyph: "\u{f1487}", name: I18n.t("Gaps"),           group: I18n.t("Desktop") },
+        { id: "corners",  glyph: "\u{f0607}", name: I18n.t("Corners"),        group: I18n.t("Desktop") },
+        { id: "type",     glyph: "\u{f0284}", name: I18n.t("Font"),           group: I18n.t("Desktop") },
+        { id: "displays", glyph: "\u{f037a}", name: I18n.t("Displays"),       group: I18n.t("Hardware") },
+        { id: "sound",    glyph: "\u{f057e}", name: I18n.t("Sound"),          group: I18n.t("Hardware") },
+        { id: "status",   glyph: "\u{f0079}", name: I18n.t("Devices"),        group: I18n.t("Hardware") },
+        { id: "station",  glyph: "\u{f1901}", name: I18n.t("Power station"),  group: I18n.t("Hardware") },
+        { id: "keys",     glyph: "\u{f030c}", name: I18n.t("Keybinds"),       group: I18n.t("Input") },
+        { id: "behavior", glyph: "\u{f0493}", name: I18n.t("Behavior"),       group: I18n.t("Input") }
     ]
     // The sidebar's rows: the shown sections with a heading wherever the
     // group changes.
@@ -72,7 +72,7 @@ FloatingWindow {
     // The order General lists its rows in. The rows themselves are declared
     // further down, next to the sections they were split off from.
     readonly property var generalKeys: [
-        "shellMode", "powerProfile", "dnd", "gameMode", "dock", "menuBar", "topTray", "statusCircle", "clock24h", "liveBars", "desktopUpdates"
+        "language", "shellMode", "powerProfile", "dnd", "gameMode", "dock", "menuBar", "topTray", "statusCircle", "clock24h", "liveBars", "desktopUpdates"
     ]
 
     // A section whose rows all went elsewhere, or mean nothing in the mode in
@@ -98,228 +98,232 @@ FloatingWindow {
     readonly property var installedFonts: Qt.fontFamilies()
 
     readonly property var registry: [
+        { section: "general", type: "choice", key: "language",
+          label: I18n.t("Language"),
+          desc: I18n.t("The shell switches at once · apps opened from now on start in it, open ones keep theirs until reopened"),
+          choices: I18n.languages.map(l => ({ id: l.id, label: l.label })) },
         { section: "general", type: "choice", key: "shellMode",
-          label: "Top centre shape",
-          desc: "Each keeps its own look · every other section edits the one in use",
-          choices: [ { id: "island", label: "Island" }, { id: "notch", label: "Notch" } ] },
+          label: I18n.t("Top centre shape"),
+          desc: I18n.t("Each keeps its own look · every other section edits the one in use"),
+          choices: [ { id: "island", label: I18n.t("Island") }, { id: "notch", label: I18n.t("Notch") } ] },
         { section: "mode", type: "slider", key: "earRadius", notchOnly: true,
-          label: "Ear radius", desc: "The concave fillets that melt the top corners into the bezel",
+          label: I18n.t("Ear radius"), desc: I18n.t("The concave fillets that melt the top corners into the bezel"),
           min: 0, max: 20, step: 1, fmt: "px" },
         { section: "mode", type: "slider", key: "notchRadius", notchOnly: true,
-          label: "Bottom corner radius", desc: "",
+          label: I18n.t("Bottom corner radius"), desc: "",
           min: 4, max: 24, step: 1, fmt: "px" },
         { section: "mode", type: "toggle", key: "pureBlack", notchOnly: true,
-          label: "Pure black", desc: "Reads as a hardware cutout · off uses the theme's island fill" },
+          label: I18n.t("Pure black"), desc: I18n.t("Reads as a hardware cutout · off uses the theme's island fill") },
         { section: "mode", type: "toggle", key: "notchShadow", notchOnly: true,
-          label: "Drop shadow", desc: "A soft shadow under the notch" },
+          label: I18n.t("Drop shadow"), desc: I18n.t("A soft shadow under the notch") },
         { section: "mode", type: "toggle", key: "hoverOpen", notchOnly: true,
-          label: "Open on hover", desc: "Resting the pointer on the notch opens the control center" },
+          label: I18n.t("Open on hover"), desc: I18n.t("Resting the pointer on the notch opens the control center") },
         { section: "mode", type: "slider", key: "hoverOpenMs", notchOnly: true,
-          label: "Hover delay", desc: "",
+          label: I18n.t("Hover delay"), desc: "",
           min: 150, max: 1200, step: 25, fmt: "ms" },
         { section: "pill", type: "order", key: "pillLayout",
-          label: "Layout", desc: "Pill pieces · order · hide · drag · move · arrange" },
+          label: I18n.t("Layout"), desc: I18n.t("Pill pieces · order · hide · drag · move · arrange") },
         { section: "pill", type: "choice", key: "artStyle",
-          label: "Album art while a player is up",
-          desc: "Circle detaches it beside the pill, the Duo look",
-          choices: [ { id: "circle", label: "Circle" }, { id: "pill", label: "In pill" }, { id: "off", label: "Hidden" } ] },
+          label: I18n.t("Album art while a player is up"),
+          desc: I18n.t("Circle detaches it beside the pill, the Duo look"),
+          choices: [ { id: "circle", label: I18n.t("Circle") }, { id: "pill", label: I18n.t("In pill") }, { id: "off", label: I18n.t("Hidden") } ] },
         { section: "general", type: "choice", key: "powerProfile",
-          label: "Power profile", desc: "power-profiles-daemon · applies at once",
-          choices: [ { id: "saver", label: "Saver" }, { id: "balanced", label: "Balanced" }, { id: "performance", label: "Performance" } ] },
+          label: I18n.t("Power profile"), desc: I18n.t("power-profiles-daemon · applies at once"),
+          choices: [ { id: "saver", label: I18n.t("Saver") }, { id: "balanced", label: I18n.t("Balanced") }, { id: "performance", label: I18n.t("Performance") } ] },
         { section: "general", type: "toggle", key: "desktopUpdates", syncOnly: true,
-          label: "Desktop updates",
-          desc: "Pull new versions of this desktop every hour · off keeps your config exactly as it is" },
+          label: I18n.t("Desktop updates"),
+          desc: I18n.t("Pull new versions of this desktop every hour · off keeps your config exactly as it is") },
         { section: "general", type: "toggle", key: "liveBars",
-          label: "Live audio canvas",
-          desc: "Media bars while a player plays, the call waveform during a call",
-          barIdle: "Island only · the menu bar's Now playing item always draws its bars" },
+          label: I18n.t("Live audio canvas"),
+          desc: I18n.t("Media bars while a player plays, the call waveform during a call"),
+          barIdle: I18n.t("Island only · the menu bar's Now playing item always draws its bars") },
         { section: "general", type: "toggle", key: "clock24h",
-          label: "24-hour clock",
-          desc: "Off shows 12-hour with AM/PM · the lock screen follows the active mode" },
+          label: I18n.t("24-hour clock"),
+          desc: I18n.t("Off shows 12-hour with AM/PM · the lock screen follows the active mode") },
         { section: "pill", type: "toggle", key: "revealSeconds",
-          label: "Seconds on hover", desc: "Off hides them everywhere" },
+          label: I18n.t("Seconds on hover"), desc: I18n.t("Off hides them everywhere") },
         { section: "pill", type: "toggle", key: "alwaysSeconds",
-          label: "Seconds always visible", desc: "Also turns on hover" },
+          label: I18n.t("Seconds always visible"), desc: I18n.t("Also turns on hover") },
         { section: "pill", type: "toggle", key: "revealDate",
-          label: "Date on hover", desc: "Off hides it everywhere" },
+          label: I18n.t("Date on hover"), desc: I18n.t("Off hides it everywhere") },
         { section: "pill", type: "toggle", key: "alwaysDate",
-          label: "Date always visible", desc: "Also turns on hover" },
+          label: I18n.t("Date always visible"), desc: I18n.t("Also turns on hover") },
         { section: "pill", type: "toggle", key: "revealUtc",
-          label: "UTC clock on hover", desc: "Off hides it everywhere" },
+          label: I18n.t("UTC clock on hover"), desc: I18n.t("Off hides it everywhere") },
         { section: "pill", type: "toggle", key: "alwaysUtc",
-          label: "UTC clock always visible", desc: "Also turns on hover" },
+          label: I18n.t("UTC clock always visible"), desc: I18n.t("Also turns on hover") },
         { section: "pill", type: "toggle", key: "revealWeather",
-          label: "Weather on hover",
-          desc: "Icon, temperature and conditions · off hides it everywhere" },
+          label: I18n.t("Weather on hover"),
+          desc: I18n.t("Icon, temperature and conditions · off hides it everywhere") },
         { section: "pill", type: "toggle", key: "alwaysWeather",
-          label: "Weather always visible",
-          desc: "Icon and temperature; conditions stay on hover · also turns on hover" },
+          label: I18n.t("Weather always visible"),
+          desc: I18n.t("Icon and temperature; conditions stay on hover · also turns on hover") },
         { section: "pill", type: "toggle", key: "revealWorkspaces",
-          label: "Workspaces on hover", desc: "Off hides them everywhere" },
+          label: I18n.t("Workspaces on hover"), desc: I18n.t("Off hides them everywhere") },
         { section: "pill", type: "toggle", key: "alwaysWorkspaces",
-          label: "Workspaces always visible", desc: "Also turns on hover" },
+          label: I18n.t("Workspaces always visible"), desc: I18n.t("Also turns on hover") },
         { section: "pill", type: "toggle", key: "hudInIsland",
-          label: "Volume HUD in the pill",
-          desc: "Volume and mic changes show here instead of the floating capsule" },
+          label: I18n.t("Volume HUD in the pill"),
+          desc: I18n.t("Volume and mic changes show here instead of the floating capsule") },
         { section: "pill", type: "toggle", key: "progressLine",
-          label: "Track progress line",
-          desc: "A hairline along the lower edge while something plays · hidden while the date shows" },
+          label: I18n.t("Track progress line"),
+          desc: I18n.t("A hairline along the lower edge while something plays · hidden while the date shows") },
         { section: "pill", type: "toggle", key: "statusLayout",
-          label: "Keyboard layout", desc: "Right of the clock, the code of the layout in use" },
+          label: I18n.t("Keyboard layout"), desc: I18n.t("Right of the clock, the code of the layout in use") },
         { section: "pill", type: "toggle", key: "statusPrivacy",
-          label: "Privacy dots", desc: "Orange while the mic records, green while the screen or a camera is captured" },
+          label: I18n.t("Privacy dots"), desc: I18n.t("Orange while the mic records, green while the screen or a camera is captured") },
         { section: "pill", type: "toggle", key: "statusDnd",
-          label: "Silent-mode moon", desc: "Only while silent mode is on" },
+          label: I18n.t("Silent-mode moon"), desc: I18n.t("Only while silent mode is on") },
         { section: "pill", type: "toggle", key: "statusUnread",
-          label: "Unread notifications", desc: "A count, until the bell or the hub is opened" },
+          label: I18n.t("Unread notifications"), desc: I18n.t("A count, until the bell or the hub is opened") },
         { section: "pill", type: "toggle", key: "statusLoad",
-          label: "CPU / GPU load", desc: "Two small rings with the percentage · CPU light, GPU in the accent · click opens Monitoring" },
+          label: I18n.t("CPU / GPU load"), desc: I18n.t("Two small rings with the percentage · CPU light, GPU in the accent · click opens Monitoring") },
         { section: "pill", type: "toggle", key: "statusMeeting",
-          label: "Next meeting", desc: "A countdown from an hour before, in the event's colour · click joins or opens the calendar" },
+          label: I18n.t("Next meeting"), desc: I18n.t("A countdown from an hour before, in the event's colour · click joins or opens the calendar") },
         { section: "pill", type: "slider", key: "islandOpacity",
-          label: "Island opacity", desc: "",
+          label: I18n.t("Island opacity"), desc: "",
           min: 0.5, max: 1.0, step: 0.01, fmt: "pct" },
         { section: "general", type: "toggle", key: "statusCircle",
-          label: "Status circle",
-          desc: "Mouse battery as the ring, network profile inside",
-          barIdle: "Island only · the menu bar's Network and Devices items take its place" },
+          label: I18n.t("Status circle"),
+          desc: I18n.t("Mouse battery as the ring, network profile inside"),
+          barIdle: I18n.t("Island only · the menu bar's Network and Devices items take its place") },
         { section: "status", type: "toggle", key: "airpodsCircle",
           label: "AirPods",
-          desc: "While connected · a circle left of the island, or charge in the menu bar's Devices item" },
+          desc: I18n.t("While connected · a circle left of the island, or charge in the menu bar's Devices item") },
         { section: "status", type: "toggle", key: "phoneCircle",
-          label: "Phone",
-          desc: "While its battery is reachable over Bluetooth · a circle beside the AirPods, or charge in Devices" },
+          label: I18n.t("Phone"),
+          desc: I18n.t("While its battery is reachable over Bluetooth · a circle beside the AirPods, or charge in Devices") },
         { section: "status", type: "toggle", key: "controllerCircle",
-          label: "Controllers",
-          desc: "Each connected controller in its own icon and colour, taken from its Bluetooth name · a circle, or charge in Devices" },
+          label: I18n.t("Controllers"),
+          desc: I18n.t("Each connected controller in its own icon and colour, taken from its Bluetooth name · a circle, or charge in Devices") },
         { section: "status", type: "toggle", key: "mouseCircle",
-          label: "Mouse",
-          desc: "While it reports a charge · a circle beside the island (the status circle's ring covers it while that is on), or charge in Devices" },
+          label: I18n.t("Mouse"),
+          desc: I18n.t("While it reports a charge · a circle beside the island (the status circle's ring covers it while that is on), or charge in Devices") },
         { section: "status", type: "toggle", key: "stationCircle", stationOnly: true,
-          label: "Power station",
-          desc: "While the oukitel daemon reaches it · a circle beside the island, or charge in the menu bar's Devices item" },
+          label: I18n.t("Power station"),
+          desc: I18n.t("While the oukitel daemon reaches it · a circle beside the island, or charge in the menu bar's Devices item") },
         { section: "status", type: "slider", key: "statusWarnPct",
-          label: "Low battery warning", desc: "Rings and the menu bar's charge turn to the warning tone at or below this",
+          label: I18n.t("Low battery warning"), desc: I18n.t("Rings and the menu bar's charge turn to the warning tone at or below this"),
           min: 5, max: 50, step: 5, fmt: "pctInt" },
         { section: "status", type: "choice", key: "statusClick",
-          label: "Click opens", desc: "",
-          barIdle: "Island only · what the status circle's click opens",
-          choices: [ { id: "hub", label: "Hub" }, { id: "battery", label: "Batteries" }, { id: "monitor", label: "Monitoring" } ] },
+          label: I18n.t("Click opens"), desc: "",
+          barIdle: I18n.t("Island only · what the status circle's click opens"),
+          choices: [ { id: "hub", label: I18n.t("Hub") }, { id: "battery", label: I18n.t("Batteries") }, { id: "monitor", label: I18n.t("Monitoring") } ] },
         { section: "station", type: "toggle", key: "stationAlert", stationOnly: true,
-          label: "Low-charge alert",
-          desc: "A notification once per dip below Devices → Low battery warning, and the pill's warning while it lasts · only when it is not charging" },
+          label: I18n.t("Low-charge alert"),
+          desc: I18n.t("A notification once per dip below Devices → Low battery warning, and the pill's warning while it lasts · only when it is not charging") },
         { section: "station", type: "slider", key: "stationFlowMax", stationOnly: true,
-          label: "Power bar scale", desc: "The wattage that fills the menu bar's input and output bars",
+          label: I18n.t("Power bar scale"), desc: I18n.t("The wattage that fills the menu bar's input and output bars"),
           min: 200, max: 3000, step: 100, fmt: "w" },
         { section: "station", type: "slider", key: "stationCapacityWh", stationOnly: true,
-          label: "Battery capacity", desc: "Used to estimate how long the battery carries the load when the station is not discharging · P2001E Pro = 2048 Wh",
+          label: I18n.t("Battery capacity"), desc: I18n.t("Used to estimate how long the battery carries the load when the station is not discharging · P2001E Pro = 2048 Wh"),
           min: 500, max: 5000, step: 64, fmt: "wh" },
         { section: "general", type: "toggle", key: "menuBar",
-          label: "Menu bar",
-          desc: "Full-width bar · distro menu and app on the left · tray, status and date on the right" },
+          label: I18n.t("Menu bar"),
+          desc: I18n.t("Full-width bar · distro menu and app on the left · tray, status and date on the right") },
         { section: "menubar", type: "barorder", key: "barLayout",
-          label: "Bar layout", desc: "Menu bar items · order · side · hide · drag · arrange" },
+          label: I18n.t("Bar layout"), desc: I18n.t("Menu bar items · order · side · hide · drag · arrange") },
         { section: "menubar", type: "slider", key: "barHeight",
-          label: "Height", desc: "0 follows the notch or island · taller leaves the notch hanging inside",
+          label: I18n.t("Height"), desc: I18n.t("0 follows the notch or island · taller leaves the notch hanging inside"),
           min: 0, max: 56, step: 1, fmt: "px" },
         { section: "menubar", type: "slider", key: "barPad",
-          label: "Item padding", desc: "Room inside each item, around its icon or text",
+          label: I18n.t("Item padding"), desc: I18n.t("Room inside each item, around its icon or text"),
           min: 2, max: 16, step: 1, fmt: "px" },
         { section: "menubar", type: "slider", key: "barSpacing",
-          label: "Gap between items", desc: "",
+          label: I18n.t("Gap between items"), desc: "",
           min: 0, max: 20, step: 1, fmt: "px" },
         { section: "menubar", type: "slider", key: "barMargin",
-          label: "Edge margin", desc: "Space at the left and right ends of the screen",
+          label: I18n.t("Edge margin"), desc: I18n.t("Space at the left and right ends of the screen"),
           min: 0, max: 48, step: 1, fmt: "px" },
         { section: "menubar", type: "slider", key: "barIconSize",
-          label: "Icon size", desc: "Status and monitoring icons · the rest follow it",
+          label: I18n.t("Icon size"), desc: I18n.t("Status and monitoring icons · the rest follow it"),
           min: 11, max: 22, step: 1, fmt: "px" },
         { section: "menubar", type: "slider", key: "barFontSize",
-          label: "Text size", desc: "App name, menus, date · figures run a size smaller",
+          label: I18n.t("Text size"), desc: I18n.t("App name, menus, date · figures run a size smaller"),
           min: 10, max: 17, step: 1, fmt: "px" },
         { section: "menubar", type: "slider", key: "barOpacity",
-          label: "Background opacity", desc: "The band behind the items · blurred underneath",
+          label: I18n.t("Background opacity"), desc: I18n.t("The band behind the items · blurred underneath"),
           min: 0, max: 1, step: 0.05, fmt: "pct" },
         { section: "menubar", type: "toggle", key: "barClearWhenEmpty",
-          label: "Clear on an empty desktop", desc: "No background while the monitor's workspace has no windows" },
+          label: I18n.t("Clear on an empty desktop"), desc: I18n.t("No background while the monitor's workspace has no windows") },
         { section: "menubar", type: "toggle", key: "barDivider",
-          label: "Bottom hairline", desc: "A faint line along the bar's lower edge" },
+          label: I18n.t("Bottom hairline"), desc: I18n.t("A faint line along the bar's lower edge") },
         { section: "gaps", type: "slider", key: "winGapsIn",
-          label: "Between windows", desc: "Space between neighbouring windows · kept apart for menu bar on and off",
+          label: I18n.t("Between windows"), desc: I18n.t("Space between neighbouring windows · kept apart for menu bar on and off"),
           min: 0, max: 30, step: 1, fmt: "px" },
         { section: "gaps", type: "slider", key: "winGapsOut",
-          label: "At the screen edges", desc: "Space to the bar, dock and screen edges · kept apart for menu bar on and off",
+          label: I18n.t("At the screen edges"), desc: I18n.t("Space to the bar, dock and screen edges · kept apart for menu bar on and off"),
           min: 0, max: 40, step: 1, fmt: "px" },
         { section: "gaps", type: "slider", key: "winRounding",
-          label: "Window rounding", desc: "Corner radius of every window · the fill under the bar follows it",
+          label: I18n.t("Window rounding"), desc: I18n.t("Corner radius of every window · the fill under the bar follows it"),
           min: 0, max: 24, step: 1, fmt: "px" },
         { section: "gaps", type: "slider", key: "winBorder",
-          label: "Window frame", desc: "Border width around windows · 0 for none",
+          label: I18n.t("Window frame"), desc: I18n.t("Border width around windows · 0 for none"),
           min: 0, max: 6, step: 1, fmt: "px" },
         { section: "corners", type: "slider", key: "cornerRadius",
-          label: "Screen corner radius", desc: "Rounded screen corners · 0 keeps them square",
+          label: I18n.t("Screen corner radius"), desc: I18n.t("Rounded screen corners · 0 keeps them square"),
           min: 0, max: 32, step: 1, fmt: "px" },
         { section: "corners", type: "toggle", key: "cornersTop",
-          label: "Round the top corners", desc: "Black corners at the top, rounding off the bar's ends like a MacBook" },
+          label: I18n.t("Round the top corners"), desc: I18n.t("Black corners at the top, rounding off the bar's ends like a MacBook") },
         { section: "corners", type: "toggle", key: "barFillets",
-          label: "Fill under the bar", desc: "The bar flows into the windows' rounded corners at the screen edges · sized by Gaps → Window rounding" },
+          label: I18n.t("Fill under the bar"), desc: I18n.t("The bar flows into the windows' rounded corners at the screen edges · sized by Gaps → Window rounding") },
         { section: "corners", type: "toggle", key: "cornersBottom",
-          label: "Round the bottom corners", desc: "Black corners at the bottom, like the display's glass" },
+          label: I18n.t("Round the bottom corners"), desc: I18n.t("Black corners at the bottom, like the display's glass") },
         { section: "corners", type: "toggle", key: "cornerDots",
-          label: "Privacy dots in the corner", desc: "Mic and camera dots top-right while a fullscreen app hides the bar, or the bar is off" },
+          label: I18n.t("Privacy dots in the corner"), desc: I18n.t("Mic and camera dots top-right while a fullscreen app hides the bar, or the bar is off") },
         { section: "general", type: "toggle", key: "topTray",
-          label: "Tray on the top bar",
-          desc: "App icons at the right end of the bar · click activates, right-click opens the menu in the island",
-          barIdle: "Island only · the menu bar has its own Tray item (Settings → Menu bar)" },
+          label: I18n.t("Tray on the top bar"),
+          desc: I18n.t("App icons at the right end of the bar · click activates, right-click opens the menu in the island"),
+          barIdle: I18n.t("Island only · the menu bar has its own Tray item (Settings → Menu bar)") },
         { section: "island", type: "slider", key: "pillHeight",
-          label: "Pill height", desc: "At rest · every value here is kept apart for menu bar on and off",
+          label: I18n.t("Pill height"), desc: I18n.t("At rest · every value here is kept apart for menu bar on and off"),
           min: 30, max: 52, step: 1, fmt: "px" },
         { section: "island", type: "slider", key: "pillHeightExpanded",
-          label: "Expanded height", desc: "On hover and while the card is open · the bar reserves this much",
+          label: I18n.t("Expanded height"), desc: I18n.t("On hover and while the card is open · the bar reserves this much"),
           min: 34, max: 60, step: 1, fmt: "px" },
         { section: "island", type: "slider", key: "edgeGap", islandOnly: true,
-          label: "Gap from screen edge", desc: "",
+          label: I18n.t("Gap from screen edge"), desc: "",
           min: 0, max: 24, step: 1, fmt: "px" },
         { section: "island", type: "slider", key: "cardGap", islandOnly: true,
-          label: "Gap between pill and card", desc: "Also where the polkit prompt hangs",
+          label: I18n.t("Gap between pill and card"), desc: I18n.t("Also where the polkit prompt hangs"),
           min: 4, max: 32, step: 1, fmt: "px" },
         { section: "island", type: "slider", key: "hoverLift", islandOnly: true,
-          label: "Stage lift on hover", desc: "The resting island steps down this far under the pointer · 0 is off",
+          label: I18n.t("Stage lift on hover"), desc: I18n.t("The resting island steps down this far under the pointer · 0 is off"),
           min: 0, max: 12, step: 1, fmt: "px" },
         { section: "island", type: "toggle", key: "morph",
-          label: "Grow from the pill",
-          desc: "The card and the polkit prompt stretch out of the pill instead of fading in" },
+          label: I18n.t("Grow from the pill"),
+          desc: I18n.t("The card and the polkit prompt stretch out of the pill instead of fading in") },
         { section: "island", type: "slider", key: "morphMs",
-          label: "Grow duration", desc: "",
+          label: I18n.t("Grow duration"), desc: "",
           min: 150, max: 700, step: 10, fmt: "ms" },
         { section: "card", type: "slider", key: "cardWidth",
-          label: "Card width", desc: "",
+          label: I18n.t("Card width"), desc: "",
           min: 520, max: 900, step: 5, fmt: "px" },
         { section: "card", type: "slider", key: "cardHeight",
-          label: "Card height", desc: "",
+          label: I18n.t("Card height"), desc: "",
           min: 380, max: 700, step: 5, fmt: "px" },
         { section: "card", type: "slider", key: "cardRadius",
-          label: "Corner radius", desc: "",
+          label: I18n.t("Corner radius"), desc: "",
           min: 8, max: 32, step: 1, fmt: "px" },
         { section: "type", type: "slider", key: "textSize", ticks: true,
-          label: "Text size", desc: "Every label in the bar, island, dock and lock screen",
+          label: I18n.t("Text size"), desc: I18n.t("Every label in the bar, island, dock and lock screen"),
           min: 11, max: 15, step: 1, fmt: "px" },
         { section: "type", type: "font", key: "fontBody",
-          label: "Body font", desc: "Labels, rows and every small line in the shell" },
+          label: I18n.t("Body font"), desc: I18n.t("Labels, rows and every small line in the shell") },
         { section: "type", type: "font", key: "fontDisplay",
-          label: "Display font", desc: "Large text: clocks, headings, results" },
+          label: I18n.t("Display font"), desc: I18n.t("Large text: clocks, headings, results") },
         { section: "type", type: "choice", key: "clockFont",
-          label: "Clock face", desc: "Pill and lock screen · display uses tabular figures so digits never shift",
-          choices: [ { id: "display", label: "Display", font: root.theme.fontDisplay }, { id: "mono", label: "Mono", font: "JetBrainsMono Nerd Font" } ] },
+          label: I18n.t("Clock face"), desc: I18n.t("Pill and lock screen · display uses tabular figures so digits never shift"),
+          choices: [ { id: "display", label: I18n.c("font", "Display"), font: root.theme.fontDisplay }, { id: "mono", label: I18n.t("Mono"), font: "JetBrainsMono Nerd Font" } ] },
         { section: "general", type: "toggle", key: "dock",
-          label: "Show dock",
-          desc: "Pinned and running apps along the bottom of every monitor" },
+          label: I18n.t("Show dock"),
+          desc: I18n.t("Pinned and running apps along the bottom of every monitor") },
         { section: "general", type: "toggle", key: "dnd",
-          label: "Silent mode",
-          desc: "No toasts, Telegram and Steam sounds muted; history still collects on the bell" },
+          label: I18n.t("Silent mode"),
+          desc: I18n.t("No toasts, Telegram and Steam sounds muted; history still collects on the bell") },
         { section: "general", type: "choice", key: "gameMode",
-          label: "Game mode", desc: "Auto follows the running-game probe",
-          choices: [ { id: "auto", label: "Auto" }, { id: "on", label: "On" }, { id: "off", label: "Off" } ] }
+          label: I18n.t("Game mode"), desc: I18n.t("Auto follows the running-game probe"),
+          choices: [ { id: "auto", label: I18n.t("Auto") }, { id: "on", label: I18n.t("On") }, { id: "off", label: I18n.t("Off") } ] }
     ]
 
     // Search results replace the section pane. Matching is dumb substring
@@ -500,7 +504,7 @@ FloatingWindow {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         visible: input.text === ""
-                                        text: "Search settings…"
+                                        text: I18n.t("Search settings…")
                                         color: Qt.alpha(root.theme.on_surface_variant, 0.70)
                                         font.family: root.theme.fontSans
                                         font.pixelSize: IslandState.ts(12)
@@ -605,7 +609,7 @@ FloatingWindow {
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 14
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: IslandState.notch ? "notch profile · notch-prefs.json" : "island profile · island-prefs.json"
+                        text: IslandState.notch ? I18n.t("notch profile · %1").arg("notch-prefs.json") : I18n.t("island profile · %1").arg("island-prefs.json")
                         color: Qt.alpha(root.theme.on_surface_variant, 0.45)
                         font.family: root.theme.fontMono
                         font.pixelSize: 9
@@ -648,7 +652,7 @@ FloatingWindow {
 
                             Text {
                                 visible: root.searching
-                                text: root.results.length === 0 ? "Nothing matches" : root.results.length + " matching"
+                                text: root.results.length === 0 ? I18n.t("Nothing matches") : I18n.n("%n matching|%n matching", root.results.length)
                                 color: Qt.alpha(root.theme.on_surface_variant, 0.7)
                                 font.family: root.theme.fontMono
                                 font.pixelSize: 10
@@ -977,7 +981,7 @@ FloatingWindow {
                                 Text {
                                     width: parent.width
                                     elide: Text.ElideRight
-                                    text: "Control Center"
+                                    text: I18n.t("Control Center")
                                     color: root.theme.fg
                                     font.family: root.theme.fontSans
                                     font.pixelSize: IslandState.ts(13)
@@ -986,7 +990,7 @@ FloatingWindow {
                                 Text {
                                     width: parent.width
                                     wrapMode: Text.WordWrap
-                                    text: "The hub the island opens — one layout for island, notch and menu bar"
+                                    text: I18n.t("The hub the island opens — one layout for island, notch and menu bar")
                                     color: Qt.alpha(root.theme.on_surface_variant, 0.8)
                                     font.family: root.theme.fontSans
                                     font.pixelSize: IslandState.ts(10)
@@ -1001,8 +1005,8 @@ FloatingWindow {
 
                                 Repeater {
                                     model: [
-                                        { key: "tidy",  glyph: "\u{f0570}", label: "Tidy" },
-                                        { key: "reset", glyph: "\u{f054c}", label: "Default layout" }
+                                        { key: "tidy",  glyph: "\u{f0570}", label: I18n.t("Tidy") },
+                                        { key: "reset", glyph: "\u{f054c}", label: I18n.t("Default layout") }
                                     ]
                                     Rectangle {
                                         id: ccActBtn
@@ -1056,7 +1060,7 @@ FloatingWindow {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 rightPadding: 6
-                                text: "Columns"
+                                text: I18n.t("Columns")
                                 color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(11)
@@ -1105,7 +1109,7 @@ FloatingWindow {
                                 height: 26
                                 verticalAlignment: Text.AlignVCenter
                                 rightPadding: 6
-                                text: "Layouts"
+                                text: I18n.t("Layouts")
                                 color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(11)
@@ -1166,7 +1170,7 @@ FloatingWindow {
                                 visible: (IslandState.cfg.ccPresets || []).length === 0 && !ccPresets.naming
                                 height: 26
                                 verticalAlignment: Text.AlignVCenter
-                                text: "none saved"
+                                text: I18n.t("none saved")
                                 color: Qt.alpha(root.theme.on_surface_variant, 0.55)
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(10)
@@ -1192,7 +1196,7 @@ FloatingWindow {
                                     }
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: "Save as\u{2026}"
+                                        text: I18n.t("Save as…")
                                         color: root.theme.primary
                                         font.family: root.theme.fontSans
                                         font.pixelSize: IslandState.ts(11)
@@ -1216,7 +1220,7 @@ FloatingWindow {
                                 width: 180
                                 height: 26
                                 radius: 9
-                                placeholder: "Layout name, Enter to save"
+                                placeholder: I18n.t("Layout name, Enter to save")
                                 onSubmitted: {
                                     IslandState.saveCcPreset(presetField.text, IslandState.cfg.ccColumns,
                                         ccEdit.placed.map(i => ({ id: i.id, x: i.x, y: i.y, w: i.w, h: i.h })));
@@ -1320,7 +1324,7 @@ FloatingWindow {
                                     visible: ccEdit.unplaced.length > 0
 
                                     Text {
-                                        text: "Add a control"
+                                        text: I18n.t("Add a control")
                                         color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                                         font.family: root.theme.fontSans
                                         font.pixelSize: IslandState.ts(11)
@@ -1381,7 +1385,7 @@ FloatingWindow {
                             id: ccHint
                             anchors.bottom: parent.bottom
                             width: parent.width
-                            text: "Drag to move — drop on another control to swap places · pull the corner grip to resize freely, chips are the suggested sizes · changes persist as you make them"
+                            text: I18n.t("Drag to move — drop on another control to swap places · pull the corner grip to resize freely, chips are the suggested sizes · changes persist as you make them")
                             color: Qt.alpha(root.theme.on_surface_variant, 0.55)
                             font.family: root.theme.fontMono
                             font.pixelSize: 9
@@ -1423,14 +1427,14 @@ FloatingWindow {
                             width: parent.width
                             spacing: 2
                             Text {
-                                text: "Sound"
+                                text: I18n.t("Sound")
                                 color: root.theme.fg
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(13)
                                 font.weight: Font.DemiBold
                             }
                             Text {
-                                text: "Volume, output and input devices"
+                                text: I18n.t("Volume, output and input devices")
                                 color: Qt.alpha(root.theme.on_surface_variant, 0.8)
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(10)
@@ -1583,7 +1587,7 @@ FloatingWindow {
                         Text {
                             visible: filterInput.text === ""
                             anchors.verticalCenter: parent.verticalCenter
-                            text: fontPicker.families.length + " fonts"
+                            text: I18n.n("%n font|%n fonts", fontPicker.families.length)
                             color: Qt.alpha(root.theme.on_surface_variant, 0.6)
                             font.family: root.theme.fontSans
                             font.pixelSize: 12
@@ -1645,7 +1649,7 @@ FloatingWindow {
                 Text {
                     anchors.centerIn: fontList
                     visible: fontPicker.shown.length === 0
-                    text: "No font matches"
+                    text: I18n.t("No font matches")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.7)
                     font.family: root.theme.fontSans
                     font.pixelSize: 12

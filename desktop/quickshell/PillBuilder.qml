@@ -111,14 +111,14 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Text {
-                    text: "Layout"
+                    text: I18n.t("Layout")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(12)
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "What sits on the pill, and in which order"
+                    text: I18n.t("What sits on the pill, and in which order")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -145,7 +145,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Reset"
+                        text: I18n.t("Reset")
                         color: root.theme.on_surface
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -277,7 +277,7 @@ Item {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 anchors.margins: 8
-                text: "\u{f0141} left of the clock"
+                text: "\u{f0141} " + I18n.t("left of the clock")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.5)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(9)
@@ -286,7 +286,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 8
-                text: "right of the clock \u{f0142}"
+                text: I18n.t("right of the clock") + " \u{f0142}"
                 color: Qt.alpha(root.theme.on_surface_variant, 0.5)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(9)
@@ -320,15 +320,15 @@ Item {
                     text: {
                         if (root.dragId !== "")
                             return "<b>" + IslandState.pillName(root.dragId) + "</b> — "
-                                + (root.dropZone === "pill" ? "drop to place it here"
-                                   : root.dropZone === "tray" ? "drop to take it off the pill"
-                                   : root.dragId === "clock" ? "the clock can only move along the pill"
-                                   : "drop on the pill or in the tray below");
+                                + (root.dropZone === "pill" ? I18n.t("drop to place it here")
+                                   : root.dropZone === "tray" ? I18n.t("drop to take it off the pill")
+                                   : root.dragId === "clock" ? I18n.t("the clock can only move along the pill")
+                                   : I18n.t("drop on the pill or in the tray below"));
                         if (root.focusId !== "") {
                             const u = IslandState.pillUnit(root.focusId);
                             return "<b>" + u.name + "</b> — " + u.hint;
                         }
-                        return "Drag a piece to move it · drop it below to hide it · click one for buttons";
+                        return I18n.t("Drag a piece to move it · drop it below to hide it · click one for buttons");
                     }
                     color: root.focusId !== "" ? root.theme.fg : Qt.alpha(root.theme.on_surface_variant, 0.8)
                     font.family: root.theme.fontSans
@@ -346,11 +346,11 @@ Item {
 
                 readonly property int at: root.order.indexOf(root.selId)
                 readonly property var buttons: root.selHidden
-                    ? [{ id: "add", glyph: "\u{f0415}", label: "Add to pill", on: true }]
+                    ? [{ id: "add", glyph: "\u{f0415}", label: I18n.t("Add to pill"), on: true }]
                     : [{ id: "left", glyph: "\u{f0141}", label: "", on: at > 0 },
                        { id: "right", glyph: "\u{f0142}", label: "", on: at >= 0 && at < root.order.length - 1 }]
                       .concat(root.selId === "clock" ? []
-                              : [{ id: "hide", glyph: "\u{f0209}", label: "Hide", on: true }])
+                              : [{ id: "hide", glyph: "\u{f0209}", label: I18n.t("Hide"), on: true }])
 
                 Repeater {
                     model: actions.buttons
@@ -420,7 +420,7 @@ Item {
 
             Text {
                 x: 12; y: 8
-                text: "\u{f0209}  Off the pill"
+                text: "\u{f0209}  " + I18n.t("Off the pill")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.75)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -430,7 +430,7 @@ Item {
             Text {
                 visible: root.hidden.length === 0
                 x: 12; y: 26
-                text: "Nothing hidden — drag a piece here to take it off the pill"
+                text: I18n.t("Nothing hidden — drag a piece here to take it off the pill")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.5)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)

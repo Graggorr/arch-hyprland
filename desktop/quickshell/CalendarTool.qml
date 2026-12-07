@@ -148,10 +148,10 @@ Item {
         const now = new Date();
         const t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const diff = Math.round((d - t) / 86400000);
-        if (diff === 0) return "Today";
-        if (diff === 1) return "Tomorrow";
-        if (diff === -1) return "Yesterday";
-        return Qt.formatDate(d, "ddd d MMM");
+        if (diff === 0) return I18n.t("Today");
+        if (diff === 1) return I18n.t("Tomorrow");
+        if (diff === -1) return I18n.t("Yesterday");
+        return I18n.date(d, "ddd d MMM");
     }
 
     readonly property string sourceWarning: {
@@ -206,7 +206,7 @@ Item {
                         const d = new Date(clk.date.getTime());
                         const t = new Date(d.getFullYear(), 0, 1);
                         const wk = Math.ceil((((d - t) / 86400000) + t.getDay() + 1) / 7);
-                        return "week " + wk;
+                        return I18n.t("week %1").arg(wk);
                     }
                     color: Qt.alpha(root.theme.muted, 0.9)
                     font.family: root.theme.fontMono
@@ -260,7 +260,7 @@ Item {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "New"
+                            text: I18n.t("New")
                             color: root.theme.accent
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(11)
@@ -279,7 +279,7 @@ Item {
             Text {
                 width: parent.width
                 visible: root.detailItem === null && root.sourceWarning !== ""
-                text: "Calendars not connected yet.\nRun calendar-setup in a terminal.\n\n" + root.sourceWarning
+                text: I18n.t("Calendars not connected yet.\nRun calendar-setup in a terminal.") + "\n\n" + root.sourceWarning
                 color: Qt.alpha(root.theme.muted, 0.85)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -295,8 +295,8 @@ Item {
                     theme: root.theme
                     maxWidth: parent.width - 20
                     glyph: "\u{f00f6}"
-                    title: "Nothing scheduled"
-                    sub: "A free day"
+                    title: I18n.t("Nothing scheduled")
+                    sub: I18n.t("A free day")
                 }
             }
 
@@ -386,7 +386,7 @@ Item {
                         width: parent.width
                         text: {
                             if (!root.detailItem) return "";
-                            if (root.detailItem.allday) return "All day";
+                            if (root.detailItem.allday) return I18n.t("All day");
                             let s = root.detailItem.start || "";
                             if (root.detailItem.end) s += " – " + root.detailItem.end;
                             return s;
@@ -420,7 +420,7 @@ Item {
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "Join Meet"
+                                text: I18n.t("Join Meet")
                                 color: root.theme.accent
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(11)
@@ -464,7 +464,7 @@ Item {
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: root.detailInfo ? (root.detailInfo.linkLabel || "Open link") : ""
+                                text: root.detailInfo ? (root.detailInfo.linkLabel ? I18n.t(root.detailInfo.linkLabel) : I18n.t("Open link")) : ""
                                 color: watchBtn.tint
                                 font.family: root.theme.fontSans
                                 font.pixelSize: IslandState.ts(11)
@@ -491,7 +491,7 @@ Item {
                     Text {
                         width: parent.width
                         visible: root.detailInfo !== null && root.detailInfo.organizer !== ""
-                        text: "organizer  " + (root.detailInfo ? (root.detailInfo.organizerName || root.detailInfo.organizer) : "")
+                        text: I18n.t("organizer") + "  " + (root.detailInfo ? (root.detailInfo.organizerName || root.detailInfo.organizer) : "")
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -500,7 +500,7 @@ Item {
 
                     Text {
                         visible: root.detailInfo !== null && root.detailInfo.attendees.length > 0
-                        text: root.detailInfo ? root.detailInfo.attendees.length + " attendees" : ""
+                        text: root.detailInfo ? I18n.n("%n attendees", root.detailInfo.attendees.length) : ""
                         color: Qt.alpha(root.theme.accent3, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -530,7 +530,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 230
                                     elide: Text.ElideRight
-                                    text: modelData.name + (modelData.optional ? "  (optional)" : "")
+                                    text: modelData.name + (modelData.optional ? "  (" + I18n.t("optional") + ")" : "")
                                     color: Qt.alpha(root.theme.fg, 0.82)
                                     font.family: root.theme.fontSans
                                     font.pixelSize: IslandState.ts(10)
@@ -553,7 +553,7 @@ Item {
 
                     Text {
                         visible: root.detailInfo !== null && root.detailInfo.recurrence !== ""
-                        text: "\u{f0456}  repeats"
+                        text: "\u{f0456}  " + I18n.t("repeats")
                         color: Qt.alpha(root.theme.muted, 0.8)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -619,7 +619,7 @@ Item {
                                     width: 44
                                     anchors.verticalCenter: parent.verticalCenter
                                     Text {
-                                        text: modelData.allday ? "all-day"
+                                        text: modelData.allday ? I18n.t("all-day")
                                             : (modelData.start || "—")
                                         color: modelData.overdue ? root.theme.warn
                                              : Qt.alpha(root.theme.fg, 0.9)
@@ -674,7 +674,7 @@ Item {
                                         text: {
                                             let s = modelData.calendar || "";
                                             if (modelData.location) s += (s ? "  ·  " : "") + modelData.location;
-                                            if (modelData.overdue) s += (s ? "  ·  " : "") + "overdue";
+                                            if (modelData.overdue) s += (s ? "  ·  " : "") + I18n.t("overdue");
                                             return s;
                                         }
                                         color: modelData.overdue

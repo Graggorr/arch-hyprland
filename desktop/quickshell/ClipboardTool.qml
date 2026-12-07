@@ -169,7 +169,7 @@ Item {
                     Text {
                         anchors.fill: parent
                         visible: search.text === ""
-                        text: "Search clipboard"
+                        text: I18n.t("Search clipboard")
                         color: Qt.alpha(root.theme.muted, 0.6)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -183,7 +183,7 @@ Item {
                 anchors.right: clearBtn.left
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.shown.length + (root.query !== "" ? " found" : " entries")
+                text: root.query !== "" ? I18n.n("%n found", root.shown.length) : I18n.n("%n entries", root.shown.length)
                 color: Qt.alpha(root.theme.muted, 0.9)
                 font.family: root.theme.fontMono
                 font.pixelSize: 10
@@ -217,7 +217,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.wipeArmed ? "Clear all?" : "Clear"
+                        text: root.wipeArmed ? I18n.t("Clear all?") : I18n.t("Clear")
                         color: root.wipeArmed ? root.theme.warn : root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -239,8 +239,8 @@ Item {
                 theme: root.theme
                 maxWidth: parent.width - 20
                 glyph: root.entries.length === 0 ? "\u{f014c}" : "\u{f0349}"
-                title: root.entries.length === 0 ? "Clipboard is empty" : "Nothing matches"
-                sub: root.entries.length === 0 ? "Copy something and it lands here" : "Try fewer letters"
+                title: root.entries.length === 0 ? I18n.t("Clipboard is empty") : I18n.t("Nothing matches")
+                sub: root.entries.length === 0 ? I18n.t("Copy something and it lands here") : I18n.t("Try fewer letters")
             }
         }
 
@@ -324,7 +324,7 @@ Item {
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                             text: row.hasThumb
-                                  ? "Image · " + row.modelData.format + " · "
+                                  ? I18n.t("Image") + " · " + row.modelData.format + " · "
                                     + row.modelData.w + "×" + row.modelData.h + " · " + row.modelData.size
                                   : row.modelData.preview
                             color: row.isSelected && !row.justCopied ? root.theme.on_secondary_container : root.theme.fg
@@ -337,7 +337,7 @@ Item {
                             anchors.rightMargin: 42
                             anchors.verticalCenter: parent.verticalCenter
                             visible: row.justCopied
-                            text: "copied"
+                            text: I18n.t("copied")
                             color: root.theme.success
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(10)

@@ -44,7 +44,7 @@ Item {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Notifications"
+                text: I18n.t("Notifications")
                 color: root.theme.fg
                 font.family: root.theme.fontDisplay
                 font.pixelSize: IslandState.ts(16)
@@ -71,7 +71,7 @@ Item {
                     Text {
                         id: dndTxt
                         anchors.centerIn: parent
-                        text: IslandState.dnd ? "\u{f009b} DND on" : "\u{f009b} DND"
+                        text: "\u{f009b} " + (IslandState.dnd ? I18n.t("DND on") : I18n.t("DND"))
                         color: IslandState.dnd ? root.theme.warn : root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -96,7 +96,7 @@ Item {
                     Text {
                         id: clr
                         anchors.centerIn: parent
-                        text: "Clear all"
+                        text: I18n.t("Clear all")
                         color: root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -116,9 +116,9 @@ Item {
                 anchors.centerIn: parent
                 theme: root.theme
                 glyph: IslandState.dnd ? "\u{f009b}" : "\u{f009a}"
-                title: "All caught up"
-                sub: "Nothing new since " + IslandState.clockHours(IslandState.quietSince) + ":"
-                     + ("0" + IslandState.quietSince.getMinutes()).slice(-2)
+                title: I18n.t("All caught up")
+                sub: I18n.t("Nothing new since %1").arg(IslandState.clockHours(IslandState.quietSince) + ":"
+                     + ("0" + IslandState.quietSince.getMinutes()).slice(-2))
             }
         }
 

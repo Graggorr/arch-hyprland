@@ -143,9 +143,9 @@ Item {
     }
     readonly property var focusedEntry: root.focused ? root.entryFor(root.focused.appId) : null
     readonly property string appName: {
-        if (!root.focused) return "Desktop";
+        if (!root.focused) return I18n.t("Desktop");
         const e = root.focusedEntry;
-        return e && e.name ? e.name : (root.focused.appId || "Window");
+        return e && e.name ? I18n.appName(e) : (root.focused.appId || I18n.t("Window"));
     }
 
     // ── Hyprland's view of the focused window, for the menus ───────
@@ -191,19 +191,19 @@ Item {
         if (kind === "app") {
             const out = [];
             if (root.focusedEntry)
-                out.push({ label: "New Window", glyph: "\u{f0415}", act: () => root.focusedEntry.execute() });
+                out.push({ label: I18n.t("New Window"), glyph: "\u{f0415}", act: () => I18n.launch(root.focusedEntry) });
             if (root.focused) {
                 if (out.length) out.push({ sep: true });
-                out.push({ label: "Quit " + root.appName, glyph: "\u{f0156}", act: () => root.closeApp() });
+                out.push({ label: I18n.t("Quit %1").arg(root.appName), glyph: "\u{f0156}", act: () => root.closeApp() });
                 // Killing a shell window kills the shell drawing this menu.
                 if (root.focused.appId !== "org.quickshell")
-                    out.push({ label: "Force Quit", glyph: "\u{f0bc8}", danger: true,
+                    out.push({ label: I18n.t("Force Quit"), glyph: "\u{f0bc8}", danger: true,
                                act: () => root.winAct("kill") });
             }
             return out;
         }
         if (kind === "window") {
-            if (!hasWin) return [{ label: "No window", off: true }];
+            if (!hasWin) return [{ label: I18n.t("No window"), off: true }];
             const ws = root.screenWorkspaces.map(x => ({
                 label: String(x.id), cur: w.workspace && w.workspace.id === x.id,
                 act: () => root.winAct("move", { workspace: x.id, follow: false }) }));
@@ -212,36 +212,36 @@ Item {
                 label: m.name, cur: m.name === w.monitor || (root.hyprWin.monitor && root.hyprWin.monitor.name === m.name),
                 act: () => root.winAct("move", { monitor: m.name }) }));
             const out = [
-                { label: "Float", glyph: "\u{f05b2}", checked: w.floating === true,
+                { label: I18n.t("Float"), glyph: "\u{f05b2}", checked: w.floating === true,
                   act: () => root.winAct("float", { action: "toggle" }) },
-                { label: "Pin on All Workspaces", glyph: "\u{f0403}", checked: w.pinned === true,
+                { label: I18n.t("Pin on All Workspaces"), glyph: "\u{f0403}", checked: w.pinned === true,
                   off: w.floating !== true, act: () => root.winAct("pin") },
-                { label: "Center", glyph: "\u{f02f1}", off: w.floating !== true,
+                { label: I18n.t("Center"), glyph: "\u{f02f1}", off: w.floating !== true,
                   act: () => root.winAct("center") },
                 { sep: true },
-                { label: "Maximize", glyph: "\u{f05af}", checked: w.fullscreen === 1,
+                { label: I18n.t("Maximize"), glyph: "\u{f05af}", checked: w.fullscreen === 1,
                   act: () => root.winAct("fullscreen", { mode: "maximized" }) },
-                { label: "Fullscreen", glyph: "\u{f0293}", checked: w.fullscreen === 2,
+                { label: I18n.t("Fullscreen"), glyph: "\u{f0293}", checked: w.fullscreen === 2,
                   act: () => root.winAct("fullscreen", { mode: "fullscreen" }) },
                 { sep: true },
-                { label: "Move to Workspace", chips: ws }
+                { label: I18n.t("Move to Workspace"), chips: ws }
             ];
-            if (mons.length > 1) out.push({ label: "Move to Monitor", chips: mons });
+            if (mons.length > 1) out.push({ label: I18n.t("Move to Monitor"), chips: mons });
             out.push({ sep: true });
-            out.push({ label: "Close Window", glyph: "\u{f0156}", danger: true, act: () => root.winAct("close") });
+            out.push({ label: I18n.t("Close Window"), glyph: "\u{f0156}", danger: true, act: () => root.winAct("close") });
             return out;
         }
         if (kind.indexOf("tray:") === 0) return root.trayMenuItems();
         // go
         const out = root.screenWorkspaces.map(x => ({
-            label: "Workspace " + (x.name && x.name !== String(x.id) ? x.name : x.id),
+            label: I18n.t("Workspace %1").arg(x.name && x.name !== String(x.id) ? x.name : x.id),
             glyph: x.focused || x.active ? "\u{f012c}" : "",
             hint: x.toplevels ? String(x.toplevels.values.length) : "",
             act: () => root.dispatch("hl.dsp.focus({ workspace = " + x.id + " })") }));
         out.push({ sep: true });
-        out.push({ label: "Previous", glyph: "\u{f0141}", act: () => root.dispatch('hl.dsp.focus({ workspace = "m-1" })') });
-        out.push({ label: "Next", glyph: "\u{f0142}", act: () => root.dispatch('hl.dsp.focus({ workspace = "m+1" })') });
-        out.push({ label: "Empty Workspace", glyph: "\u{f0415}", act: () => root.dispatch('hl.dsp.focus({ workspace = "emptym" })') });
+        out.push({ label: I18n.t("Previous"), glyph: "\u{f0141}", act: () => root.dispatch('hl.dsp.focus({ workspace = "m-1" })') });
+        out.push({ label: I18n.t("Next"), glyph: "\u{f0142}", act: () => root.dispatch('hl.dsp.focus({ workspace = "m+1" })') });
+        out.push({ label: I18n.t("Empty Workspace"), glyph: "\u{f0415}", act: () => root.dispatch('hl.dsp.focus({ workspace = "emptym" })') });
         return out;
     }
 
@@ -264,7 +264,7 @@ Item {
                        act: () => { root.traySub = null; } });
             out.push({ sep: true });
         } else if (!it.onlyMenu) {
-            out.push({ label: "Open " + TrayIcons.displayName(it), glyph: "\u{f03cc}",
+            out.push({ label: I18n.t("Open %1").arg(TrayIcons.displayName(it)), glyph: "\u{f03cc}",
                        act: () => it.activate() });
             out.push({ sep: true });
         }
@@ -285,7 +285,7 @@ Item {
             });
         }
         while (out.length && out[out.length - 1].sep) out.pop();
-        if (out.length === 0) out.push({ label: "No menu", off: true });
+        if (out.length === 0) out.push({ label: I18n.t("No menu"), off: true });
         return out;
     }
     function openTrayMenu(item, slot) {
@@ -594,7 +594,7 @@ Item {
         Row {
             spacing: 2
             Repeater {
-                model: [{ k: "window", label: "Window" }, { k: "go", label: "Go" }]
+                model: [{ k: "window", label: I18n.t("Window") }, { k: "go", label: I18n.t("Go") }]
                 Slot {
                     id: mSlot
                     required property var modelData
@@ -1136,7 +1136,7 @@ Item {
             pad: root.pad + 2
             onClicked: IslandState.toggleDirect("calendar", root.screenName)
             Label {
-                text: Qt.formatDateTime(clk.date, "ddd d MMM") + "   "
+                text: I18n.date(clk.date, "ddd d MMM") + "   "
                     + Qt.formatDateTime(clk.date, IslandState.cfg.clock24h ? "HH:mm" : "h:mm AP")
             }
         }
@@ -1212,14 +1212,14 @@ Item {
         L.push("     " + [c.temp !== null ? c.temp + "°C" : "",
                           c.mhz ? (c.mhz / 1000).toFixed(1) + " GHz" : "",
                           c.watts !== null ? Math.round(c.watts) + " W" : ""].filter(s => s).join(" · "));
-        L.push("     load " + c.load.join(" ") + " · " + c.procs + " procs");
+        L.push("     " + I18n.t("load %1 · %2 procs").arg(c.load.join(" ")).arg(c.procs));
         for (const t of c.top) if (t[1] >= 0.01) L.push(row("     " + cut(t[0], 28), P(t[1])));
         const m = d.mem;
         const used = m.total - m.avail;
         L.push("");
         L.push(row("RAM  " + gib(used) + " / " + gib(m.total) + " GiB", root.pct(IslandState.memLoad >= 0 ? IslandState.memLoad : used / m.total)));
-        L.push("     cache " + gib(m.cache) + " GiB"
-               + (m.swapTotal > 0 ? " · swap " + gib(m.swapTotal - m.swapFree) + " / " + gib(m.swapTotal) + " GiB" : ""));
+        L.push("     " + I18n.t("cache %1 GiB").arg(gib(m.cache))
+               + (m.swapTotal > 0 ? " · " + I18n.t("swap %1 / %2 GiB").arg(gib(m.swapTotal - m.swapFree)).arg(gib(m.swapTotal)) : ""));
         for (const t of m.top) L.push(row("     " + cut(t[0], 28), gib(t[1]) + " GiB"));
         const g = d.gpu;
         if (g) {
@@ -1228,7 +1228,7 @@ Item {
             L.push("     " + [g.temp !== null ? Math.round(g.temp) + "°C" : "",
                               g.power !== null ? Math.round(g.power) + " / " + Math.round(g.limit) + " W" : "",
                               g.clock !== null ? Math.round(g.clock) + " MHz" : "",
-                              g.fan !== null ? "fan " + Math.round(g.fan) + "%" : ""].filter(s => s).join(" · "));
+                              g.fan !== null ? I18n.t("fan %1%").arg(Math.round(g.fan)) : ""].filter(s => s).join(" · "));
             L.push("     VRAM " + (g.vramUsed / 1024).toFixed(1) + " / " + (g.vramTotal / 1024).toFixed(1) + " GiB");
             for (const t of d.gpuTop) L.push(row("     " + cut(t[0], 28), t[1] + " MiB"));
         }
@@ -1239,91 +1239,90 @@ Item {
         const L = [];
         switch (id) {
         case "logo":
-            L.push("Power", "Click: power menu · Right-click: apps");
+            L.push(I18n.t("Power"), I18n.t("Click: power menu · Right-click: apps"));
             break;
         case "ws": {
             const w = root.monitor ? root.monitor.activeWorkspace : null;
             if (w) {
                 const n = w.toplevels ? w.toplevels.values.length : 0;
-                L.push("Workspace " + w.name, n === 0 ? "Empty" : n === 1 ? "1 window" : n + " windows");
+                L.push(I18n.t("Workspace %1").arg(w.name), n === 0 ? I18n.t("Empty") : I18n.n("%n window|%n windows", n));
             }
             break;
         }
         case "call": {
             const app = IslandState.callApp;
             if (!app) break;
-            L.push(app.name + " call · " + IslandState.timerFmt(IslandState.callSecs));
+            L.push(I18n.t("%1 call · %2").arg(app.name).arg(IslandState.timerFmt(IslandState.callSecs)));
             if (IslandState.dcInVoice && app.id === "discord" && IslandState.dcChannel !== "")
-                L.push("Channel: " + IslandState.dcChannel
+                L.push(I18n.t("Channel: %1").arg(IslandState.dcChannel)
                        + (IslandState.dcUsers > 0 ? " (" + IslandState.dcUsers + ")" : ""));
-            if (IslandState.callDeafened) L.push("Deafened");
-            else if (IslandState.callMuted) L.push("Muted");
-            L.push("Right-click: mute · Middle-click: show window");
+            if (IslandState.callDeafened) L.push(I18n.t("Deafened"));
+            else if (IslandState.callMuted) L.push(I18n.t("Muted"));
+            L.push(I18n.t("Right-click: mute · Middle-click: show window"));
             break;
         }
         case "timer":
             if (IslandState.timerTotal <= 0) break;
-            L.push("Timer · " + IslandState.timerText
-                   + (IslandState.timerDone ? " · done" : IslandState.timerRunning ? " left" : " · paused"),
-                   "Click: open · Middle-click: pause · Right-click: clear");
+            L.push((IslandState.timerDone ? I18n.t("Timer · %1 · done") : IslandState.timerRunning ? I18n.t("Timer · %1 left") : I18n.t("Timer · %1 · paused")).arg(IslandState.timerText),
+                   I18n.t("Click: open · Middle-click: pause · Right-click: clear"));
             break;
         case "media": {
             const p = IslandState.player;
             if (!p) break;
-            L.push(p.trackTitle || "Unknown track");
+            L.push(p.trackTitle || I18n.t("Unknown track"));
             if (p.trackArtist) L.push(p.trackArtist);
             if (p.trackAlbum) L.push(p.trackAlbum);
             const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
             const pos = p.positionSupported && p.length > 0 ? fmt(p.position) + " / " + fmt(p.length) : "";
-            L.push((p.identity || "Player") + (pos !== "" ? " · " + pos : ""));
-            L.push("Middle-click: play / pause");
+            L.push((p.identity || I18n.t("Player")) + (pos !== "" ? " · " + pos : ""));
+            L.push(I18n.t("Middle-click: play / pause"));
             break;
         }
         case "weather":
-            L.push((IslandState.wxArea || "Weather") + " · " + IslandState.wxTemp + "°"
-                   + (IslandState.wxFeels !== "" ? " (feels " + IslandState.wxFeels + "°)" : ""));
-            if (IslandState.wxDesc !== "") L.push(IslandState.wxDesc);
+            L.push((IslandState.wxArea || I18n.t("Weather")) + " · " + IslandState.wxTemp + "°"
+                   + (IslandState.wxFeels !== "" ? " " + I18n.t("(feels %1°)").arg(IslandState.wxFeels) : ""));
+            if (IslandState.wxDesc !== "") L.push(I18n.c("weather", IslandState.wxDesc));
             if (IslandState.wxHumidity !== "" || IslandState.wxWind !== "")
-                L.push([IslandState.wxHumidity !== "" ? "Humidity " + IslandState.wxHumidity : "",
-                        IslandState.wxWind !== "" ? "Wind " + IslandState.wxWind : ""].filter(s => s).join(" · "));
+                L.push([IslandState.wxHumidity !== "" ? I18n.t("Humidity %1").arg(IslandState.wxHumidity) : "",
+                        IslandState.wxWind !== "" ? I18n.t("Wind %1").arg(IslandState.wxWind) : ""].filter(s => s).join(" · "));
             if (IslandState.wxSunrise !== "")
-                L.push("Sunrise " + IslandState.wxSunrise + " · Sunset " + IslandState.wxSunset);
-            if (IslandState.wxStale) L.push("Updated " + IslandState.wxAgeMins + " min ago");
+                L.push(I18n.t("Sunrise %1 · Sunset %2").arg(IslandState.wxSunrise).arg(IslandState.wxSunset));
+            if (IslandState.wxStale) L.push(I18n.t("Updated %1 min ago").arg(IslandState.wxAgeMins));
             break;
         case "status":
-            if (IslandState.micInUse) L.push("● Microphone in use");
-            if (IslandState.videoInUse) L.push("● Camera or screen capture in use");
+            if (IslandState.micInUse) L.push("● " + I18n.t("Microphone in use"));
+            if (IslandState.videoInUse) L.push("● " + I18n.t("Camera or screen capture in use"));
             break;
         case "notifs":
-            if (IslandState.dnd) L.push("Silent mode on", "Notifications are held back");
+            if (IslandState.dnd) L.push(I18n.t("Silent mode on"), I18n.t("Notifications are held back"));
             if (IslandState.unreadCount > 0)
-                L.push(IslandState.unreadCount + (IslandState.unreadCount === 1 ? " unread notification" : " unread notifications"));
-            L.push("Click: notification list");
+                L.push(I18n.n("%n unread notification|%n unread notifications", IslandState.unreadCount));
+            L.push(I18n.t("Click: notification list"));
             break;
         case "monitor": {
             if (!root.monDetail) break;
             for (const ln of root.monitorLines(root.monDetail)) L.push(ln);
-            L.push("", "Click: system monitor");
+            L.push("", I18n.t("Click: system monitor"));
             break;
         }
         case "stationflow":
-            L.push("Power station · " + (IslandState.stationPct >= 0 ? IslandState.stationPct + "%" : "–"));
-            L.push("In   " + Math.round(IslandState.stationIn) + " W", "Out  " + Math.round(IslandState.stationOut) + " W");
-            if (IslandState.stationRuntime !== "") L.push("Runtime " + IslandState.stationRuntime);
-            if (IslandState.stationOnBattery) L.push("On battery");
-            else if (IslandState.stationCharging) L.push("Charging");
-            if (IslandState.stationReconnecting) L.push("Reconnecting…");
+            L.push(I18n.t("Power station · %1").arg(IslandState.stationPct >= 0 ? IslandState.stationPct + "%" : "–"));
+            L.push(I18n.t("In   %1 W").arg(Math.round(IslandState.stationIn)), I18n.t("Out  %1 W").arg(Math.round(IslandState.stationOut)));
+            if (IslandState.stationRuntime !== "") L.push(I18n.t("Runtime %1").arg(IslandState.stationRuntime));
+            if (IslandState.stationOnBattery) L.push(I18n.t("On battery"));
+            else if (IslandState.stationCharging) L.push(I18n.t("Charging"));
+            if (IslandState.stationReconnecting) L.push(I18n.t("Reconnecting…"));
             break;
         case "network":
             L.push(IslandState.netKind === "vpn" ? "VPN: " + IslandState.netName : IslandState.netName);
-            if (IslandState.netVia !== "") L.push("via " + IslandState.netVia);
-            L.push("Click: network · Right-click: next profile");
+            if (IslandState.netVia !== "") L.push(I18n.t("via %1").arg(IslandState.netVia));
+            L.push(I18n.t("Click: network · Right-click: next profile"));
             break;
         case "bluetooth":
-            if (!root.btOn) L.push("Bluetooth off");
-            else if (root.btConnected.length === 0) L.push("Bluetooth on", "No devices connected");
+            if (!root.btOn) L.push(I18n.t("Bluetooth off"));
+            else if (root.btConnected.length === 0) L.push(I18n.t("Bluetooth on"), I18n.t("No devices connected"));
             else { L.push("Bluetooth"); for (const n of root.btConnected) L.push("● " + n); }
-            L.push("Click: devices · Right-click: turn " + (root.btOn ? "off" : "on"));
+            L.push(root.btOn ? I18n.t("Click: devices · Right-click: turn off") : I18n.t("Click: devices · Right-click: turn on"));
             break;
         case "devices":
             for (const d of root.barDevices)
@@ -1331,20 +1330,20 @@ Item {
             break;
         case "sound": {
             if (!root.audio) break;
-            const name = root.sink ? (root.sink.description || root.sink.nickname || root.sink.name) : "Output";
-            L.push(name, root.audio.muted ? "Muted" : "Volume " + Math.round(root.audio.volume * 100) + "%");
-            L.push("Scroll: volume · Right-click: mute");
+            const name = root.sink ? (root.sink.description || root.sink.nickname || root.sink.name) : I18n.t("Output");
+            L.push(name, root.audio.muted ? I18n.t("Muted") : I18n.t("Volume %1%").arg(Math.round(root.audio.volume * 100)));
+            L.push(I18n.t("Scroll: volume · Right-click: mute"));
             break;
         }
         case "layout":
-            L.push(IslandState.layoutName, "Click or Ctrl+Shift: switch");
+            L.push(IslandState.layoutName, I18n.t("Click or Ctrl+Shift: switch"));
             break;
         case "hub":
-            L.push("Control Center");
+            L.push(I18n.t("Control Center"));
             break;
         case "clock":
-            L.push(Qt.formatDateTime(clk.date, "dddd, d MMMM yyyy"),
-                   "Click: calendar");
+            L.push(I18n.date(clk.date, "dddd, d MMMM yyyy"),
+                   I18n.t("Click: calendar"));
             break;
         }
         return L.join("\n");

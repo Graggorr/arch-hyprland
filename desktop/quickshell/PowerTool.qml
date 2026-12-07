@@ -28,20 +28,20 @@ Item {
     // and skips the ordered shutdown. Windows boots through the firmware's
     // one-shot BootNext, so the boot after it comes back here.
     readonly property var actions: [
-        { key: "lock",     glyph: "\u{f033e}", name: "Lock",     ring: 1, ang: -90,
+        { key: "lock",     glyph: "\u{f033e}", name: I18n.t("Lock"),     ring: 1, ang: -90,
           cmd: ["qs", "ipc", "call", "lock", "lock"] },
-        { key: "suspend",  glyph: "\u{f04b2}", name: "Suspend",  ring: 1, ang: 20,
+        { key: "suspend",  glyph: "\u{f04b2}", name: I18n.t("Suspend"),  ring: 1, ang: 20,
           cmd: ["systemctl", "suspend"] },
-        { key: "logout",   glyph: "\u{f0343}", name: "Logout",   ring: 1, ang: 160,
+        { key: "logout",   glyph: "\u{f0343}", name: I18n.t("Logout"),   ring: 1, ang: 160,
           cmd: ["uwsm", "stop"] },
-        { key: "reboot",   glyph: "\u{f0709}", name: "Reboot",   ring: 2, ang: -150,
+        { key: "reboot",   glyph: "\u{f0709}", name: I18n.t("Reboot"),   ring: 2, ang: -150,
           cmd: ["systemctl", "reboot"], danger: true },
-        { key: "shutdown", glyph: "\u{f0425}", name: "Shutdown", ring: 2, ang: -30,
+        { key: "shutdown", glyph: "\u{f0425}", name: I18n.t("Shutdown"), ring: 2, ang: -30,
           cmd: ["systemctl", "poweroff"], danger: true },
     ]
     readonly property var idleModes: [
-        { key: "sleep", glyph: "\u{f04b2}", name: "Sleep",       sub: "suspend",    ring: 1, ang: -160 },
-        { key: "off",   glyph: "\u{f0904}", name: "Disabled",    sub: "never idle", ring: 1, ang: -20 }
+        { key: "sleep", glyph: "\u{f04b2}", name: I18n.t("Sleep"),       sub: I18n.t("suspend"),    ring: 1, ang: -160 },
+        { key: "off",   glyph: "\u{f0904}", name: I18n.t("Disabled"),    sub: I18n.t("never idle"), ring: 1, ang: -20 }
     ]
 
     readonly property var nodes: {
@@ -92,8 +92,8 @@ Item {
         else PowerProfiles.profile = PowerProfile.PowerSaver;
     }
     readonly property bool profileOn: PowerProfiles.profile !== PowerProfile.Balanced
-    readonly property string profileName: PowerProfiles.profile === PowerProfile.PowerSaver ? "Power saver"
-        : PowerProfiles.profile === PowerProfile.Performance ? "Performance" : "Balanced"
+    readonly property string profileName: PowerProfiles.profile === PowerProfile.PowerSaver ? I18n.t("Power saver")
+        : PowerProfiles.profile === PowerProfile.Performance ? I18n.t("Performance") : I18n.t("Balanced")
 
     // Uptime, for the line under the orb when nothing is picked.
     property real upSecs: 0
@@ -105,7 +105,7 @@ Item {
     Timer { interval: 30000; running: true; repeat: true; onTriggered: uptimeFile.reload() }
     readonly property string uptime: {
         const m = Math.floor(root.upSecs / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
-        return d > 0 ? d + " d " + (h % 24) + " h" : h > 0 ? h + " h " + (m % 60) + " min" : m + " min";
+        return d > 0 ? I18n.t("%1 d %2 h").arg(d).arg(h % 24) : h > 0 ? I18n.t("%1 h %2 min").arg(h).arg(m % 60) : I18n.t("%1 min").arg(m);
     }
 
     function reload() { IslandState.refreshIdleMode(); uptimeFile.reload(); }
@@ -210,9 +210,9 @@ Item {
             anchors.top: orb.bottom
             anchors.topMargin: 8
             horizontalAlignment: Text.AlignHCenter
-            text: root.sel ? "Click to " + root.sel.name.toLowerCase()
-                : root.mode === "idle" ? "After an hour"
-                : "Up " + root.uptime
+            text: root.sel ? I18n.t("Click to %1").arg(root.sel.name.toLowerCase())
+                : root.mode === "idle" ? I18n.t("After an hour")
+                : I18n.t("Up %1").arg(root.uptime)
             color: root.sel && root.sel.danger ? root.theme.warn : Qt.alpha(root.theme.muted, 0.8)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(10)
@@ -330,7 +330,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.mode === "idle"
             width: seg.x - 12
-            text: "Audio or an idle inhibitor postpones it"
+            text: I18n.t("Audio or an idle inhibitor postpones it")
             wrapMode: Text.WordWrap
             color: Qt.alpha(root.theme.muted, 0.6)
             font.family: root.theme.fontSans
@@ -355,8 +355,8 @@ Item {
 
             Repeater {
                 model: [
-                    { id: "session", glyph: "\u{f0425}", label: "Session" },
-                    { id: "idle",    glyph: "\u{f04b2}", label: "Idle" }
+                    { id: "session", glyph: "\u{f0425}", label: I18n.t("Session") },
+                    { id: "idle",    glyph: "\u{f04b2}", label: I18n.t("Idle") }
                 ]
                 Item {
                     id: segItem

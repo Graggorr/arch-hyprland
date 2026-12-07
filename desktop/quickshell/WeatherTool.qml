@@ -57,7 +57,7 @@ Item {
         const d = root.dayDate(iso);
         if (isNaN(d.getTime())) return "";
         const today = new Date();
-        return d.toDateString() === today.toDateString() ? "Today" : Qt.formatDate(d, "ddd");
+        return d.toDateString() === today.toDateString() ? I18n.t("Today") : I18n.date(d, "ddd");
     }
 
     Row {
@@ -94,8 +94,8 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: IslandState.wxStale
                         text: "\u{f04e6}  " + (IslandState.wxAgeMins >= 120
-                              ? Math.floor(IslandState.wxAgeMins / 60) + "h old"
-                              : IslandState.wxAgeMins + "m old")
+                              ? I18n.t("%1h old").arg(Math.floor(IslandState.wxAgeMins / 60))
+                              : I18n.t("%1m old").arg(IslandState.wxAgeMins))
                         color: root.theme.warn
                         font.family: root.theme.fontMono
                         font.pixelSize: 10
@@ -132,14 +132,14 @@ Item {
                         font.weight: Font.Black
                     }
                     Text {
-                        text: IslandState.wxDesc
+                        text: I18n.c("weather", IslandState.wxDesc)
                         color: root.theme.accent
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
                         font.weight: Font.DemiBold
                     }
                     Text {
-                        text: IslandState.wxFeels !== "" ? "feels like " + IslandState.wxFeels + "°" : ""
+                        text: IslandState.wxFeels !== "" ? I18n.t("feels like %1°").arg(IslandState.wxFeels) : ""
                         color: root.theme.muted
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -152,10 +152,10 @@ Item {
                 spacing: 6
                 Repeater {
                     model: [
-                        { g: "\u{e373}", l: "humidity", v: IslandState.wxHumidity !== "" ? IslandState.wxHumidity + "%" : "—" },
-                        { g: "\u{e34c}", l: "wind", v: IslandState.wxWind !== "" ? IslandState.wxWind + " km/h" : "—" },
-                        { g: "\u{f059b}", l: "sunrise", v: IslandState.wxSunrise || "—" },
-                        { g: "\u{f059a}", l: "sunset", v: IslandState.wxSunset || "—" }
+                        { g: "\u{e373}", l: I18n.t("humidity"), v: IslandState.wxHumidity !== "" ? IslandState.wxHumidity + "%" : "—" },
+                        { g: "\u{e34c}", l: I18n.t("wind"), v: IslandState.wxWind !== "" ? I18n.t("%1 km/h").arg(IslandState.wxWind) : "—" },
+                        { g: "\u{f059b}", l: I18n.t("sunrise"), v: IslandState.wxSunrise || "—" },
+                        { g: "\u{f059a}", l: I18n.t("sunset"), v: IslandState.wxSunset || "—" }
                     ]
                     Rectangle {
                         required property var modelData
@@ -207,8 +207,8 @@ Item {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.hoverHour === null || !root.pickedDay
-                    text: root.pickedDay ? "\u{f0141}  " + Qt.formatDate(root.dayDate(root.pickedDay.date), "ddd d MMM")
-                                         : "Hourly"
+                    text: root.pickedDay ? "\u{f0141}  " + I18n.date(root.dayDate(root.pickedDay.date), "ddd d MMM")
+                                         : I18n.t("Hourly")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(11)
@@ -227,7 +227,7 @@ Item {
                     visible: root.hoverHour !== null
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.hoverHour ? root.hoverHour.desc : ""
+                        text: root.hoverHour ? I18n.c("weather", root.hoverHour.desc) : ""
                         color: Qt.alpha(root.theme.muted, 0.9)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -237,8 +237,8 @@ Item {
                         text: {
                             const h = root.hoverHour;
                             if (!h) return "";
-                            return "feels " + h.feels + "\u{00b0}"
-                                 + (h.wind !== "" ? "  \u{00b7}  " + h.wind + " km/h" : "")
+                            return I18n.t("feels %1°").arg(h.feels)
+                                 + (h.wind !== "" ? "  \u{00b7}  " + I18n.t("%1 km/h").arg(h.wind) : "")
                                  + (parseInt(h.rain) > 0 ? "  \u{00b7}  " + h.rain + "%" : "");
                         }
                         color: Qt.alpha(root.theme.fg, 0.9)
@@ -251,7 +251,7 @@ Item {
 
             Text {
                 visible: root.hours.length === 0
-                text: "No hourly data"
+                text: I18n.t("No hourly data")
                 color: Qt.alpha(root.theme.muted, 0.7)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -308,8 +308,8 @@ Item {
                                 spacing: 1
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: hourCell.isNow ? "now"
-                                        : hourCell.dayStart ? Qt.formatDate(new Date(clk.date.getTime() + 86400000), "ddd")
+                                    text: hourCell.isNow ? I18n.t("now")
+                                        : hourCell.dayStart ? I18n.date(new Date(clk.date.getTime() + 86400000), "ddd")
                                         : ("0" + hourCell.modelData.hour).slice(-2) + ":00"
                                     color: hourCell.isNow || hourCell.dayStart ? root.theme.accent
                                          : Qt.alpha(root.theme.muted, 0.9)
@@ -362,7 +362,7 @@ Item {
             spacing: 4
 
             Text {
-                text: "Forecast"
+                text: I18n.t("Forecast")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -374,7 +374,7 @@ Item {
 
             Text {
                 visible: IslandState.wxForecast.length === 0
-                text: "No forecast data"
+                text: I18n.t("No forecast data")
                 color: Qt.alpha(root.theme.muted, 0.7)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)

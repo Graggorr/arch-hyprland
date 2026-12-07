@@ -131,28 +131,28 @@ Singleton {
     // order here any more, only identity: glyphs for tiles, names for the
     // card header. Availability is the tool's own business — see Platform.
     readonly property var tools: [
-        { id: "hub",      glyph: "\u{f0555}", name: "Control Center" },
-        { id: "audio",    glyph: "\u{f057e}", name: "Audio" },
-        { id: "bluetooth", glyph: "\u{f00af}", name: "Wireless" },
-        { id: "display",  glyph: "\u{f037a}", name: "Displays" },
-        { id: "calendar", glyph: "\u{f00ed}", name: "Calendar" },
-        { id: "media",    glyph: "\u{f075a}", name: "Media" },
-        { id: "weather",  glyph: "\u{e30d}",  name: "Weather" },
-        { id: "battery",  glyph: "\u{f0079}", name: "Batteries" },
-        { id: "monitor",  glyph: "\u{f04c5}", name: "Monitoring" },
-        { id: "tray",     glyph: "\u{f168e}", name: "Tray" },
-        { id: "notifs",   glyph: "\u{f009a}", name: "Notifications" },
-        { id: "notes",    glyph: "\u{f09a5}", name: "Notes" },
-        { id: "clipboard", glyph: "\u{f0192}", name: "Clipboard" },
-        { id: "keys",     glyph: "\u{f030c}", name: "Shortcuts" },
+        { id: "hub",      glyph: "\u{f0555}", name: I18n.t("Control Center") },
+        { id: "audio",    glyph: "\u{f057e}", name: I18n.t("Audio") },
+        { id: "bluetooth", glyph: "\u{f00af}", name: I18n.t("Wireless") },
+        { id: "display",  glyph: "\u{f037a}", name: I18n.t("Displays") },
+        { id: "calendar", glyph: "\u{f00ed}", name: I18n.t("Calendar") },
+        { id: "media",    glyph: "\u{f075a}", name: I18n.t("Media") },
+        { id: "weather",  glyph: "\u{e30d}",  name: I18n.t("Weather") },
+        { id: "battery",  glyph: "\u{f0079}", name: I18n.t("Batteries") },
+        { id: "monitor",  glyph: "\u{f04c5}", name: I18n.t("Monitoring") },
+        { id: "tray",     glyph: "\u{f168e}", name: I18n.t("Tray") },
+        { id: "notifs",   glyph: "\u{f009a}", name: I18n.t("Notifications") },
+        { id: "notes",    glyph: "\u{f09a5}", name: I18n.t("Notes") },
+        { id: "clipboard", glyph: "\u{f0192}", name: I18n.t("Clipboard") },
+        { id: "keys",     glyph: "\u{f030c}", name: I18n.t("Shortcuts") },
         // face: the tool takes the card itself instead of a sheet over the hub
-        { id: "apps",     glyph: "\u{f003b}", name: "Apps", face: "AppsTool.qml" },
-        { id: "themes",   glyph: "\u{f03d8}", name: "Themes", face: "ThemesTool.qml", height: 420 },
-        { id: "capture",  glyph: "\u{f0d19}", name: "Capture" },
-        { id: "timer",    glyph: "\u{f051b}", name: "Timer" },
-        { id: "call",     glyph: "\u{f03f6}", name: "Call", needs: "call" },
-        { id: "power",    glyph: "\u{f0425}", name: "Power" },
-        { id: "station",  glyph: "\u{f1901}", name: "Power station" }
+        { id: "apps",     glyph: "\u{f003b}", name: I18n.t("Apps"), face: "AppsTool.qml" },
+        { id: "themes",   glyph: "\u{f03d8}", name: I18n.t("Themes"), face: "ThemesTool.qml", height: 420 },
+        { id: "capture",  glyph: "\u{f0d19}", name: I18n.t("Capture") },
+        { id: "timer",    glyph: "\u{f051b}", name: I18n.t("Timer") },
+        { id: "call",     glyph: "\u{f03f6}", name: I18n.t("Call"), needs: "call" },
+        { id: "power",    glyph: "\u{f0425}", name: I18n.t("Power") },
+        { id: "station",  glyph: "\u{f1901}", name: I18n.t("Power station") }
     ]
     function toolInfo(id) {
         for (let i = 0; i < root.tools.length; i++)
@@ -204,6 +204,8 @@ Singleton {
         JsonAdapter {
             id: prefs
             property bool dnd: false
+            // Shell language, "en" or "uk" — I18n.qml owns what it does.
+            property string language: "en"
             // Game mode is tri-state and JSON has no comfortable null, so it
             // is stored under the names gameModeName already reports.
             property string gameMode: "auto"
@@ -516,15 +518,15 @@ Singleton {
     // Every unit the pill can carry, in the order a fresh profile gets.
     // Settings → Pill reorders them; DynamicIsland only reads pillOrder.
     readonly property var pillUnits: [
-        { id: "ws",     name: "Workspaces", glyph: "\u{f056e}", hint: "Workspace buttons" },
-        { id: "art",    name: "Album art",  glyph: "\u{f0025}", hint: "Cover of what is playing, when art style is In pill" },
-        { id: "lead",   name: "Activity",   glyph: "\u{f00f0}", hint: "A meeting or other live activity" },
-        { id: "utc",    name: "UTC",        glyph: "\u{f01e7}", hint: "UTC time" },
-        { id: "clock",  name: "Clock",      glyph: "\u{f0150}", hint: "The clock — always on the pill" },
-        { id: "status", name: "Status",     glyph: "\u{f01d8}", hint: "Mic, camera, DND, unread, layout, load" },
-        { id: "wx",     name: "Weather",    glyph: "\u{f0595}", hint: "Weather icon and temperature" },
-        { id: "cond",   name: "Conditions", glyph: "\u{f058e}", hint: "City, conditions, humidity, wind" },
-        { id: "live",   name: "Live bars",  glyph: "\u{f147d}", hint: "Music bars, or the call waveform" }
+        { id: "ws",     name: I18n.t("Workspaces"), glyph: "\u{f056e}", hint: I18n.t("Workspace buttons") },
+        { id: "art",    name: I18n.t("Album art"),  glyph: "\u{f0025}", hint: I18n.t("Cover of what is playing, when art style is In pill") },
+        { id: "lead",   name: I18n.t("Activity"),   glyph: "\u{f00f0}", hint: I18n.t("A meeting or other live activity") },
+        { id: "utc",    name: "UTC",        glyph: "\u{f01e7}", hint: I18n.t("UTC time") },
+        { id: "clock",  name: I18n.t("Clock"),      glyph: "\u{f0150}", hint: I18n.t("The clock — always on the pill") },
+        { id: "status", name: I18n.t("Status"),     glyph: "\u{f01d8}", hint: I18n.t("Mic, camera, DND, unread, layout, load") },
+        { id: "wx",     name: I18n.t("Weather"),    glyph: "\u{f0595}", hint: I18n.t("Weather icon and temperature") },
+        { id: "cond",   name: I18n.t("Conditions"), glyph: "\u{f058e}", hint: I18n.t("City, conditions, humidity, wind") },
+        { id: "live",   name: I18n.t("Live bars"),  glyph: "\u{f147d}", hint: I18n.t("Music bars, or the call waveform") }
     ]
     readonly property var pillDefault: root.pillUnits.map(u => u.id)
     function pillUnit(id) {
@@ -580,27 +582,27 @@ Singleton {
     // Same model as the pill's: one ordered list with a fixed divider. Here
     // the divider is the island itself — Settings → General → Bar layout.
     readonly property var barUnits: [
-        { id: "logo",      name: "Arch menu",      glyph: "\u{f303}",  hint: "Opens the power menu · right-click opens the launcher" },
-        { id: "app",       name: "App name",       glyph: "\u{f0614}", hint: "The focused app and its menu" },
-        { id: "ws",        name: "Workspaces",     glyph: "\u{f056e}", hint: "This monitor's workspaces · click to switch" },
-        { id: "menus",     name: "Window menus",   glyph: "\u{f035c}", hint: "Window and Go menus: float, pin, fullscreen, move, workspaces" },
-        { id: "notch",     name: "Island",         glyph: "\u{f06fc}", hint: "Where the island or notch sits — always on the bar" },
-        { id: "status",    name: "Privacy dots",   glyph: "\u{f01d8}", hint: "Orange while the mic is in use, green while the camera or screen is" },
-        { id: "call",      name: "Call",           glyph: "\u{f03f6}", hint: "App, timer and the two-voice waveform while a call is up · click opens the call · right-click mutes" },
-        { id: "timer",     name: "Timer",          glyph: "\u{f051b}", hint: "Countdown ring and time left while a timer is set · click opens the timer · middle-click pauses · right-click clears" },
-        { id: "media",     name: "Now playing",    glyph: "\u{f0387}", hint: "Cover, track and live bars · click opens the player · middle-click pauses" },
-        { id: "weather",   name: "Weather",        glyph: "\u{f0595}", hint: "Conditions and temperature · click opens the forecast" },
-        { id: "monitor",   name: "Monitoring",     glyph: "\u{f029a}", hint: "CPU, RAM and GPU load · click opens monitoring" },
-        { id: "stationflow", name: "Station power", glyph: "\u{f140b}", hint: "Input and output watts as two live bars · click opens the power station" },
-        { id: "tray",      name: "Tray",           glyph: "\u{f1294}", hint: "App tray icons" },
-        { id: "network",   name: "Network",        glyph: "\u{f06f3}", hint: "Opens Wi-Fi / network · right-click cycles VPN" },
-        { id: "bluetooth", name: "Bluetooth",      glyph: "\u{f00af}", hint: "Opens Bluetooth · right-click turns it on or off" },
-        { id: "devices",   name: "Devices",        glyph: "\u{f184f}", hint: "AirPods, phone, mouse, controller and power station charge while connected · follows the toggles in Settings → Devices · click opens batteries" },
-        { id: "sound",     name: "Sound",          glyph: "\u{f057e}", hint: "Opens sound · scroll for volume · right-click mutes" },
-        { id: "layout",    name: "Keyboard",       glyph: "\u{f030c}", hint: "Keyboard layout · click switches" },
-        { id: "notifs",    name: "Notifications",  glyph: "\u{f009a}", hint: "Unread count and silent mode · click opens notifications" },
-        { id: "hub",       name: "Control Center", glyph: "\u{f1542}", hint: "Opens the Control Center" },
-        { id: "clock",     name: "Date & time",    glyph: "\u{f0150}", hint: "Opens the calendar" }
+        { id: "logo",      name: I18n.t("Arch menu"),      glyph: "\u{f303}",  hint: I18n.t("Opens the power menu · right-click opens the launcher") },
+        { id: "app",       name: I18n.t("App name"),       glyph: "\u{f0614}", hint: I18n.t("The focused app and its menu") },
+        { id: "ws",        name: I18n.t("Workspaces"),     glyph: "\u{f056e}", hint: I18n.t("This monitor's workspaces · click to switch") },
+        { id: "menus",     name: I18n.t("Window menus"),   glyph: "\u{f035c}", hint: I18n.t("Window and Go menus: float, pin, fullscreen, move, workspaces") },
+        { id: "notch",     name: I18n.t("Island"),         glyph: "\u{f06fc}", hint: I18n.t("Where the island or notch sits — always on the bar") },
+        { id: "status",    name: I18n.t("Privacy dots"),   glyph: "\u{f01d8}", hint: I18n.t("Orange while the mic is in use, green while the camera or screen is") },
+        { id: "call",      name: I18n.t("Call"),           glyph: "\u{f03f6}", hint: I18n.t("App, timer and the two-voice waveform while a call is up · click opens the call · right-click mutes") },
+        { id: "timer",     name: I18n.t("Timer"),          glyph: "\u{f051b}", hint: I18n.t("Countdown ring and time left while a timer is set · click opens the timer · middle-click pauses · right-click clears") },
+        { id: "media",     name: I18n.t("Now playing"),    glyph: "\u{f0387}", hint: I18n.t("Cover, track and live bars · click opens the player · middle-click pauses") },
+        { id: "weather",   name: I18n.t("Weather"),        glyph: "\u{f0595}", hint: I18n.t("Conditions and temperature · click opens the forecast") },
+        { id: "monitor",   name: I18n.t("Monitoring"),     glyph: "\u{f029a}", hint: I18n.t("CPU, RAM and GPU load · click opens monitoring") },
+        { id: "stationflow", name: I18n.t("Station power"), glyph: "\u{f140b}", hint: I18n.t("Input and output watts as two live bars · click opens the power station") },
+        { id: "tray",      name: I18n.t("Tray"),           glyph: "\u{f1294}", hint: I18n.t("App tray icons") },
+        { id: "network",   name: I18n.t("Network"),        glyph: "\u{f06f3}", hint: I18n.t("Opens Wi-Fi / network · right-click cycles VPN") },
+        { id: "bluetooth", name: "Bluetooth",      glyph: "\u{f00af}", hint: I18n.t("Opens Bluetooth · right-click turns it on or off") },
+        { id: "devices",   name: I18n.t("Devices"),        glyph: "\u{f184f}", hint: I18n.t("AirPods, phone, mouse, controller and power station charge while connected · follows the toggles in Settings → Devices · click opens batteries") },
+        { id: "sound",     name: I18n.t("Sound"),          glyph: "\u{f057e}", hint: I18n.t("Opens sound · scroll for volume · right-click mutes") },
+        { id: "layout",    name: I18n.t("Keyboard"),       glyph: "\u{f030c}", hint: I18n.t("Keyboard layout · click switches") },
+        { id: "notifs",    name: I18n.t("Notifications"),  glyph: "\u{f009a}", hint: I18n.t("Unread count and silent mode · click opens notifications") },
+        { id: "hub",       name: I18n.t("Control Center"), glyph: "\u{f1542}", hint: I18n.t("Opens the Control Center") },
+        { id: "clock",     name: I18n.t("Date & time"),    glyph: "\u{f0150}", hint: I18n.t("Opens the calendar") }
     ]
     // The station's bar item exists only where the oukitel daemon runs.
     readonly property var barDefault: root.barUnits
@@ -865,6 +867,7 @@ Singleton {
     // Read-only on purpose: every write goes through setPref, which knows
     // which file a key belongs to. Per-mode keys follow the active profile.
     readonly property QtObject cfg: QtObject {
+        readonly property string language: prefs.language
         readonly property string shellMode: prefs.shellMode
         readonly property bool notch: root.notch
         // shared
@@ -1594,7 +1597,7 @@ Singleton {
             style: "hud",
             glyph: mic ? (muted ? "\u{f036d}" : "\u{f036c}")
                  : muted ? "\u{f075f}" : pct < 34 ? "\u{f057f}" : pct < 67 ? "\u{f0580}" : "\u{f057e}",
-            title: muted ? "Muted" : pct + "%",
+            title: muted ? I18n.t("Muted") : pct + "%",
             tone: muted ? "muted" : "fg",
             progress: muted ? 0 : Math.min(1, level),
             action: function () { root.toggleTool("audio", root.activeScreen()); }
@@ -1761,7 +1764,7 @@ Singleton {
                 root.notifiedUids[root.meeting.uid] = true;
                 Quickshell.execDetached(["notify-send", "-a", "calendar",
                                     "-i", "x-office-calendar",
-                                    mins > 0 ? "Meeting in " + mins + "m" : "Meeting now",
+                                    mins > 0 ? I18n.t("Meeting in %1m").arg(mins) : I18n.t("Meeting now"),
                                     root.meeting.title + "  ·  " + root.meeting.start]);
             }
         } catch (e) { /* keep last state */ }
@@ -2396,11 +2399,11 @@ Singleton {
         // in the island does.
         const secs = Math.max(0, Math.floor((clk.date.getTime() - t) / 1000));
         if (secs >= root.notifAbsoluteAfter)
-            return Qt.formatDateTime(new Date(t), "d MMM, hh:mm AP");
-        if (secs < 60) return "just now";
-        if (secs < 3600) return Math.floor(secs / 60) + "m ago";
+            return I18n.date(new Date(t), "d MMM, hh:mm AP");
+        if (secs < 60) return I18n.t("just now");
+        if (secs < 3600) return I18n.t("%1m ago").arg(Math.floor(secs / 60));
         const m = Math.floor((secs % 3600) / 60);
-        return "1h" + (m > 0 ? " " + m + "m" : "") + " ago";
+        return m > 0 ? I18n.t("1h %1m ago").arg(m) : I18n.t("1h ago");
     }
 
     function notifsClear() {
@@ -2517,8 +2520,8 @@ Singleton {
         root.publish("dnd", {
             slot: "main",
             priority: 75,
-            title: root.dnd ? "Silent" : "Alerts on",
-            sub: root.dnd ? "notifications muted" : "notifications resumed",
+            title: root.dnd ? I18n.t("Silent") : I18n.t("Alerts on"),
+            sub: root.dnd ? I18n.t("notifications muted") : I18n.t("notifications resumed"),
             glyph: root.dnd ? "\u{f009b}" : "\u{f009a}",
             tone: root.dnd ? "accent2" : "accent",
             progress: -1
@@ -2732,7 +2735,7 @@ Singleton {
                 root.netName = first.replace(/^VPN:\s*/, "");
                 root.netVia = (lines[1] || "").replace(/^via\s*/, "").trim();
             } else if (root.netKind === "disconnected") {
-                root.netName = "Disconnected";
+                root.netName = I18n.t("Disconnected");
                 root.netVia = "";
             } else {
                 root.netName = first;
@@ -2797,9 +2800,9 @@ Singleton {
     // severity used to show whichever one the scheduler picked that minute.
     readonly property var alertRank: ({ mounts: 0, disk: 1, units: 2 })
     readonly property var alertLabel: ({
-        mounts: "drives",
-        disk:   "disk space",
-        units:  "failed services"
+        mounts: I18n.t("drives"),
+        disk:   I18n.t("disk space"),
+        units:  I18n.t("failed services")
     })
 
     function syncAlerts() {
@@ -2826,7 +2829,7 @@ Singleton {
             slot: "lead",
             priority: 30,
             title: worst.text,
-            sub: rest > 0 ? label + "  ·  +" + rest + " more" : label,
+            sub: rest > 0 ? I18n.t("%1  ·  +%2 more").arg(label).arg(rest) : label,
             tone: "warn",
             progress: -1,
             // A warning you can act on: the click goes to the monitoring
@@ -2920,7 +2923,7 @@ Singleton {
                         slot: "lead",
                         priority: 10,
                         title: j.title,
-                        sub: j.sub !== "" ? j.sub : "pinned note",
+                        sub: j.sub !== "" ? j.sub : I18n.t("pinned note"),
                         tone: "accent",
                         progress: -1,
                         action: function () {
@@ -3013,16 +3016,16 @@ Singleton {
             out.push({ key: "airpods", kind: "airpods", body: "", name: "AirPods", pref: "airpodsCircle",
                        pct: root.airpodsPct, charging: root.airpodsCharging, tool: "battery" });
         if (root.phoneConnected)
-            out.push({ key: "phone", kind: root.phoneKind, body: "", name: "Phone", pref: "phoneCircle",
+            out.push({ key: "phone", kind: root.phoneKind, body: "", name: I18n.t("Phone"), pref: "phoneCircle",
                        pct: root.phonePct, charging: root.phoneCharging, tool: "battery" });
         if (root.mouseConnected)
-            out.push({ key: "mouse", kind: "mouse", body: "", name: root.mouseDev.model || "Mouse", pref: "mouseCircle",
+            out.push({ key: "mouse", kind: "mouse", body: "", name: root.mouseDev.model || I18n.t("Mouse"), pref: "mouseCircle",
                        pct: root.mousePct, charging: root.mouseCharging, tool: "battery" });
         for (const c of root.controllers)
             out.push({ key: c.key, kind: c.kind, body: c.tint, name: c.name, pref: "controllerCircle",
                        pct: c.pct, charging: c.charging, tool: "battery" });
         if (root.stationOnline)
-            out.push({ key: "station", kind: "station", body: "", name: "Power station", pref: "stationCircle",
+            out.push({ key: "station", kind: "station", body: "", name: I18n.t("Power station"), pref: "stationCircle",
                        pct: root.stationFrac, charging: false, tool: "station" });
         return out;
     }
@@ -3106,7 +3109,7 @@ Singleton {
     function stationHm(mins) {
         if (mins === undefined || mins === null || mins <= 0) return "";
         const h = Math.floor(mins / 60), m = Math.round(mins % 60);
-        return (h > 0 ? h + "h " : "") + m + "m";
+        return h > 0 ? I18n.t("%1h %2m").arg(h).arg(m) : I18n.t("%1m").arg(m);
     }
     // Mains passing straight through to the outlets with no charging: the
     // station is acting as a UPS, and the battery is the backup.
@@ -3125,19 +3128,19 @@ Singleton {
     readonly property string stationRuntime: root.stationCharging ? "" : root.stationHm(root.stationRuntimeMin)
     readonly property string stationStatus: {
         if (!root.stationKnown) return "";
-        if (!root.stationOnline) return root.station.error ? "Offline · " + root.station.error : "Offline";
-        if (root.stationReconnecting) return "Reconnecting · last reading " + Math.round(root.stationAge / 60) + " min ago";
+        if (!root.stationOnline) return root.station.error ? I18n.t("Offline · %1").arg(root.station.error) : I18n.t("Offline");
+        if (root.stationReconnecting) return I18n.t("Reconnecting · last reading %1 min ago").arg(Math.round(root.stationAge / 60));
         const rt = root.stationRuntime;
         if (root.stationHolding)
-            return "Held at the " + root.station.charge_target + "% limit" + (rt ? " · backup " + rt : "");
+            return rt ? I18n.t("Held at the %1% limit · backup %2").arg(root.station.charge_target).arg(rt) : I18n.t("Held at the %1% limit").arg(root.station.charge_target);
         if (root.stationCharging) {
             const t = root.stationHm(root.station.charge_remain_min < 5940 ? root.station.charge_remain_min : 0);
-            return "Charging" + (t ? " · full in " + t : "");
+            return t ? I18n.t("Charging · full in %1").arg(t) : I18n.t("Charging");
         }
-        if (root.stationOnBattery) return "On battery" + (rt ? " · " + rt + " left" : "");
-        if (root.stationUps) return "UPS mode" + (rt ? " · backup " + rt : "");
-        if (root.stationOut > 0) return "Idle" + (rt ? " · " + rt + " left" : "");
-        return "Idle";
+        if (root.stationOnBattery) return rt ? I18n.t("On battery · %1 left").arg(rt) : I18n.t("On battery");
+        if (root.stationUps) return rt ? I18n.t("UPS mode · backup %1").arg(rt) : I18n.t("UPS mode");
+        if (root.stationOut > 0) return rt ? I18n.t("Idle · %1 left").arg(rt) : I18n.t("Idle");
+        return I18n.t("Idle");
     }
     // Low and draining: one notification per dip (re-armed once the charge
     // recovers past the threshold or charging resumes) plus the pill's lead
@@ -3150,7 +3153,7 @@ Singleton {
         if (root.stationDraining) {
             root.publish("station", {
                 slot: "lead", priority: 35,
-                title: "Station " + root.stationPct + "%",
+                title: I18n.t("Station %1%").arg(root.stationPct),
                 sub: root.stationStatus,
                 tone: "warn", progress: -1,
                 action: function () { root.openTool("station", root.activeScreen()); }
@@ -3158,8 +3161,8 @@ Singleton {
             if (!root.stationWarned) {
                 root.stationWarned = true;
                 Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Power station",
-                    "Power station at " + root.stationPct + "%",
-                    "Not charging · " + root.stationStatus + ". This PC runs off it."]);
+                    I18n.t("Power station at %1%").arg(root.stationPct),
+                    I18n.t("Not charging · %1. This PC runs off it.").arg(root.stationStatus)]);
             }
         } else {
             root.retract("station");
@@ -3344,7 +3347,7 @@ Singleton {
             if (d.type !== UPowerDeviceType.GamingInput || !(d.percentage > 0)) continue;
             const m = (d.nativePath || "").match(/([0-9a-f]{2}[:_]){5}[0-9a-f]{2}/i);
             const mac = m ? m[0].replace(/_/g, ":").toUpperCase() : "";
-            let name = d.model || "Controller";
+            let name = d.model || I18n.t("Controller");
             for (let j = 0; j < bts.length; j++)
                 if (mac !== "" && bts[j].address.toUpperCase() === mac) { name = bts[j].name; break; }
             out.push({
@@ -3557,8 +3560,8 @@ Singleton {
         root.timerAlarmStart();
         Quickshell.execDetached(["notify-send", "-a", "timer", "-u", "critical",
                             "-i", "alarm-symbolic",
-                            "Timer finished",
-                            root.timerFmt(tmr.total) + " elapsed"]);
+                            I18n.t("Timer finished"),
+                            I18n.t("%1 elapsed").arg(root.timerFmt(tmr.total))]);
     }
 
     // Twice a second: the display is whole seconds, and sampling faster than

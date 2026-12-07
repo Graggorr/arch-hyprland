@@ -15,6 +15,15 @@ Rectangle {
     color: "black"
 
     IslandData { id: st }
+    readonly property bool uk: st.data.language === "uk"
+    readonly property var loc: Qt.locale(root.uk ? "uk_UA" : "en_US")
+    readonly property var ukText: ({
+        "Incorrect password": "Неправильний пароль",
+        "Checking…": "Перевірка…",
+        "Password": "Пароль",
+        "password on the main display": "пароль на головному дисплеї"
+    })
+    function t(s) { return root.uk && root.ukText[s] ? root.ukText[s] : s; }
 
     readonly property var cfg: st.data
     // Each entry of cfg.screens is one monitor from ~/.config/hypr/monitors.json,
@@ -118,7 +127,7 @@ Rectangle {
         target: sddm
         function onLoginFailed() {
             root.busy = false;
-            root.err = "Incorrect password";
+            root.err = root.t("Incorrect password");
             input.text = "";
             shake.restart();
             input.forceActiveFocus();
@@ -238,7 +247,7 @@ Rectangle {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(root.now, "dddd, d MMMM")
+            text: root.loc.toString(root.now, "dddd, d MMMM")
             color: Qt.rgba(1, 1, 1, 0.72)
             font.family: root.fontSans
             font.pixelSize: 17
@@ -297,7 +306,7 @@ Rectangle {
             }
             Text {
                 topPadding: 34
-                text: Qt.formatDateTime(root.now, "dddd, d MMMM").toUpperCase()
+                text: root.loc.toString(root.now, "dddd, d MMMM").toUpperCase()
                 color: Qt.rgba(1, 1, 1, 0.55)
                 font.family: root.fontSans
                 font.pixelSize: 15
@@ -309,7 +318,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 40
-            text: "\u{f033e}  password on the main display"
+            text: "\u{f033e}  " + root.t("password on the main display")
             color: Qt.rgba(1, 1, 1, 0.30)
             font.family: root.fontSans
             font.pixelSize: 11
@@ -403,7 +412,7 @@ Rectangle {
                 visible: sddm.canPowerOff
                 onClicked: sddm.powerOff()
             }
-            BarText { text: Qt.formatDateTime(root.now, "ddd d MMM") }
+            BarText { text: root.loc.toString(root.now, "ddd d MMM") }
             BarText {
                 text: root.hours(root.now).replace(/^0/, "") + ":"
                       + ("0" + root.now.getMinutes()).slice(-2)
@@ -480,10 +489,10 @@ Rectangle {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 readonly property int n: root.busy ? 0 : input.text.length
-                text: root.busy ? "Checking…"
+                text: root.busy ? root.t("Checking…")
                     : n > 0 ? "•".repeat(Math.min(n, 24))
                     : root.err !== "" ? root.err
-                    : "Password"
+                    : root.t("Password")
                 color: root.err !== "" && n === 0 && !root.busy ? root.pal.warn
                      : n > 0 ? root.pal.fg
                      : Qt.alpha(root.pal.fg, 0.55)
