@@ -74,7 +74,7 @@ Item {
         if (body === "") return;
         if (root.editing === "") root.act(["add", body]);
         else root.act(["update", root.editing, body]);
-        root.flash = root.editing === "" ? "saved" : "updated";
+        root.flash = root.editing === "" ? I18n.t("saved") : I18n.t("updated");
         flashOff.restart();
         root.clearEditor();
     }
@@ -88,6 +88,14 @@ Item {
         editor.forceActiveFocus();
     }
     Timer { id: flashOff; interval: 1400; onTriggered: root.flash = "" }
+
+    function whenText(note) {
+        const w = note.when || "";
+        if (I18n.en) return w;
+        const m = /^(\d+)([mhd]) ago$/.exec(w);
+        if (m) return I18n.t("%1" + m[2] + " ago").arg(m[1]);
+        return note.mtime ? I18n.date(new Date(note.mtime * 1000), "dd MMM") : w;
+    }
 
     Column {
         anchors.fill: parent
@@ -138,7 +146,7 @@ Item {
                     Text {
                         anchors.fill: parent
                         visible: search.text === ""
-                        text: "Search notes"
+                        text: I18n.t("Search notes")
                         color: Qt.alpha(root.theme.muted, 0.6)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -151,8 +159,8 @@ Item {
                 id: folderLink
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.notes.length + (root.notes.length === 1 ? " note" : " notes")
-                      + "  ·  open folder"
+                text: I18n.n("%n note|%n notes", root.notes.length)
+                      + "  ·  " + I18n.t("open folder")
                 color: flh.hovered ? root.theme.accent : Qt.alpha(root.theme.muted, 0.85)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -210,7 +218,7 @@ Item {
                     Text {
                         anchors.fill: parent
                         visible: editor.text === ""
-                        text: "Write a note — first line is the title"
+                        text: I18n.t("Write a note — first line is the title")
                         color: Qt.alpha(root.theme.muted, 0.55)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -224,8 +232,8 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 9
                 text: root.flash !== "" ? root.flash
-                    : (root.editing !== "" ? "editing  ·  Esc to cancel"
-                                           : "Ctrl+Enter to save")
+                    : (root.editing !== "" ? I18n.t("editing  ·  Esc to cancel")
+                                           : I18n.t("Ctrl+Enter to save"))
                 color: root.flash !== "" ? root.theme.success : Qt.alpha(root.theme.muted, 0.8)
                 font.family: root.theme.fontMono
                 font.pixelSize: 9
@@ -246,7 +254,7 @@ Item {
                 Behavior on color { ColorAnimation { duration: 120 } }
                 Text {
                     anchors.centerIn: parent
-                    text: root.editing !== "" ? "Update" : "Save"
+                    text: root.editing !== "" ? I18n.t("Update") : I18n.t("Save")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -270,8 +278,8 @@ Item {
                 theme: root.theme
                 maxWidth: parent.width - 20
                 glyph: root.notes.length === 0 ? "\u{f09a5}" : "\u{f0349}"
-                title: root.notes.length === 0 ? "No notes yet" : "Nothing matches"
-                sub: root.notes.length === 0 ? "Write one above" : "Try fewer letters"
+                title: root.notes.length === 0 ? I18n.t("No notes yet") : I18n.t("Nothing matches")
+                sub: root.notes.length === 0 ? I18n.t("Write one above") : I18n.t("Try fewer letters")
             }
         }
 
@@ -351,7 +359,7 @@ Item {
                             anchors.rightMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !rh.hovered
-                            text: row.modelData.when
+                            text: root.whenText(row.modelData)
                             color: Qt.alpha(root.theme.muted, 0.8)
                             font.family: root.theme.fontMono
                             font.pixelSize: 9

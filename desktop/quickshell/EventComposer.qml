@@ -42,8 +42,8 @@ PanelWindow {
     property string error: ""
 
     readonly property var alarmOptions: [
-        { label: "none", v: 0 }, { label: "5 min", v: 5 }, { label: "10 min", v: 10 },
-        { label: "30 min", v: 30 }, { label: "1 hour", v: 60 }, { label: "1 day", v: 1440 }
+        { label: I18n.t("none"), v: 0 }, { label: I18n.t("5 min"), v: 5 }, { label: I18n.t("10 min"), v: 10 },
+        { label: I18n.t("30 min"), v: 30 }, { label: I18n.t("1 hour"), v: 60 }, { label: I18n.t("1 day"), v: 1440 }
     ]
 
     function focusedScreen() {
@@ -70,9 +70,9 @@ PanelWindow {
     function close() { visible = false; }
 
     function submit() {
-        if (title.trim() === "") { error = "Give it a title"; return; }
-        if (calendars.length === 0) { error = "No calendars — run calendar-setup first"; return; }
-        error = ""; busy = "Creating…";
+        if (title.trim() === "") { error = I18n.t("Give it a title"); return; }
+        if (calendars.length === 0) { error = I18n.t("No calendars — run calendar-setup first"); return; }
+        error = ""; busy = I18n.t("Creating…");
         const spec = {
             calendar: calendars[calIndex].collection,
             title: title.trim(),
@@ -98,13 +98,13 @@ PanelWindow {
             onStreamFinished: {
                 root.busy = "";
                 let r = {};
-                try { r = JSON.parse(this.text.trim()); } catch (e) { r = { ok: false, error: "bad response" }; }
+                try { r = JSON.parse(this.text.trim()); } catch (e) { r = { ok: false, error: I18n.t("bad response") }; }
                 if (r.ok) {
-                    if (r.syncError) root.error = "Saved locally — " + r.syncError;
+                    if (r.syncError) root.error = I18n.t("Saved locally — %1").arg(r.syncError);
                     else { root.created(r.uid); root.close(); return; }
                     root.created(r.uid);
                 } else {
-                    root.error = r.error || "Could not create the event";
+                    root.error = r.error || I18n.t("Could not create the event");
                 }
             }
         }
@@ -142,7 +142,7 @@ PanelWindow {
                 Text {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "New event"
+                    text: I18n.t("New event")
                     color: root.theme.accent
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(15)
@@ -162,7 +162,7 @@ PanelWindow {
                 id: titleInput
                 theme: root.theme
                 width: parent.width
-                placeholder: "Title"
+                placeholder: I18n.t("Title")
                 text: root.title
                 onTextEdited: (t) => root.title = t
                 onSubmitted: root.submit()
@@ -180,7 +180,7 @@ PanelWindow {
                     border.color: Qt.alpha(root.theme.accent, 0.5)
                     Text {
                         anchors.centerIn: parent
-                        text: "All day"
+                        text: I18n.t("All day")
                         color: root.allDay ? root.theme.accent : root.theme.muted
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -194,7 +194,7 @@ PanelWindow {
                     width: 92
                     visible: !root.allDay
                     placeholder: "09:00"
-                    label: "from"
+                    label: I18n.t("from")
                     text: root.startT
                     onTextEdited: (t) => root.startT = t
                     onSubmitted: root.submit()
@@ -205,7 +205,7 @@ PanelWindow {
                     width: 92
                     visible: !root.allDay
                     placeholder: "10:00"
-                    label: "to"
+                    label: I18n.t("to")
                     text: root.endT
                     onTextEdited: (t) => root.endT = t
                     onSubmitted: root.submit()
@@ -215,8 +215,8 @@ PanelWindow {
                     theme: root.theme
                     width: 130
                     visible: root.allDay
-                    placeholder: "YYYY-MM-DD"
-                    label: "until"
+                    placeholder: I18n.t("YYYY-MM-DD")
+                    label: I18n.t("until")
                     text: root.endDate
                     onTextEdited: (t) => root.endDate = t
                     onSubmitted: root.submit()
@@ -227,7 +227,7 @@ PanelWindow {
             ComposerField {
                 theme: root.theme
                 width: parent.width
-                placeholder: "Location"
+                placeholder: I18n.t("Location")
                 text: root.location
                 onTextEdited: (t) => root.location = t
                 onSubmitted: root.submit()
@@ -237,7 +237,7 @@ PanelWindow {
             ComposerField {
                 theme: root.theme
                 width: parent.width
-                placeholder: "Attendees — comma separated emails"
+                placeholder: I18n.t("Attendees — comma separated emails")
                 text: root.attendees
                 onTextEdited: (t) => root.attendees = t
                 onSubmitted: root.submit()
@@ -247,7 +247,7 @@ PanelWindow {
             ComposerField {
                 theme: root.theme
                 width: parent.width
-                placeholder: "Notes"
+                placeholder: I18n.t("Notes")
                 text: root.notes
                 onTextEdited: (t) => root.notes = t
                 onSubmitted: root.submit()
@@ -300,7 +300,7 @@ PanelWindow {
                 spacing: 6
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "\u{f00ed}  alert"
+                    text: "\u{f00ed}  " + I18n.t("alert")
                     color: root.theme.muted
                     font.family: root.theme.fontMono
                     font.pixelSize: 11
@@ -346,7 +346,7 @@ PanelWindow {
                     color: cancelHover.hovered ? Qt.alpha(root.theme.fg, 0.12) : Qt.alpha(root.theme.fg, 0.06)
                     Text {
                         anchors.centerIn: parent
-                        text: "Cancel"
+                        text: I18n.t("Cancel")
                         color: root.theme.muted
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -361,7 +361,7 @@ PanelWindow {
                     border.color: Qt.alpha(root.theme.accent, 0.5)
                     Text {
                         anchors.centerIn: parent
-                        text: "Create"
+                        text: I18n.t("Create")
                         color: root.theme.accent
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)

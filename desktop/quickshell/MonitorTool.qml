@@ -47,7 +47,7 @@ Item {
         // drives and their driver either way, so the tile can be read as
         // confirmation before launching a game rather than only as a warning.
         { label: "Drives",  cmd: root.wb + "mounts.sh",           ms: 30000,
-          okText: "\u{f02ca}  ok" }
+          okText: "\u{f02ca}  " + I18n.t("ok") }
     ]
 
     // One slot per metric, filled by the tiles as their polls land. Seeded from
@@ -173,7 +173,7 @@ Item {
                             font.weight: Font.Bold
                         }
                         Text {
-                            text: tile.modelData.label
+                            text: I18n.t(tile.modelData.label)
                             color: Qt.alpha(root.theme.on_surface_variant, 0.8)
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(9)
@@ -224,7 +224,7 @@ Item {
                 spacing: 8
                 Text {
                     id: dLabel
-                    text: root.metrics[root.detailIdx].label
+                    text: I18n.t(root.metrics[root.detailIdx].label)
                     color: root.theme.fg
                     font.family: root.theme.fontDisplay
                     font.pixelSize: IslandState.ts(15)
@@ -269,7 +269,7 @@ Item {
                     width: dFlick.width - 8
                     text: {
                         const r = detail.cur;
-                        return r && r.tip !== "" ? r.tip : "no detail yet";
+                        return r && r.tip !== "" ? r.tip : I18n.t("no detail yet");
                     }
                     color: Qt.alpha(root.theme.fg, 0.88)
                     font.family: root.theme.fontMono

@@ -46,11 +46,11 @@ Scope {
                 root.err = "";
                 root.locked = false;
             } else {
-                root.err = "Incorrect password";
+                root.err = I18n.t("Incorrect password");
             }
         }
 
-        onError: (e) => { root.busy = false; root.err = "Authentication error"; }
+        onError: (e) => { root.busy = false; root.err = I18n.t("Authentication error"); }
     }
 
     function submit() {

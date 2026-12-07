@@ -231,7 +231,7 @@ Item {
         width: parent.width
         spacing: 2
         Text {
-            text: "Displays"
+            text: I18n.t("Displays")
             color: root.theme.fg
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(13)
@@ -240,8 +240,8 @@ Item {
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: root.mons.length === 1 ? "1 monitor"
-                : root.mons.length + " monitors · drag them to where they stand on your desk · workspaces go left to right (1–10, 11–20, …)"
+            text: root.mons.length === 1 ? I18n.t("1 monitor")
+                : I18n.n("%n monitor · drag them to where they stand on your desk · workspaces go left to right (1–10, 11–20, …)|%n monitors · drag them to where they stand on your desk · workspaces go left to right (1–10, 11–20, …)", root.mons.length)
             color: Qt.alpha(root.theme.on_surface_variant, 0.8)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(10)
@@ -252,7 +252,7 @@ Item {
     // monitor goes dark. Applies at once, no Apply / Keep needed. The unit is
     // the pane's own choice, so 90 sec stays 90 sec instead of turning into
     // 1.5 min; on open it starts from the largest unit that fits evenly.
-    readonly property var units: [ { id: "s", label: "sec", k: 1 }, { id: "m", label: "min", k: 60 }, { id: "h", label: "h", k: 3600 } ]
+    readonly property var units: [ { id: "s", label: I18n.t("sec"), k: 1 }, { id: "m", label: I18n.t("min"), k: 60 }, { id: "h", label: I18n.t("h"), k: 3600 } ]
     property string offUnit: {
         const v = IslandState.cfg.screenOffSecs;
         return v % 3600 === 0 ? "h" : v % 60 === 0 ? "m" : "s";
@@ -282,7 +282,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 1
             Text {
-                text: "Turn screens off"
+                text: I18n.t("Turn screens off")
                 color: root.theme.fg
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(12)
@@ -291,8 +291,8 @@ Item {
             Text {
                 width: parent.width
                 elide: Text.ElideRight
-                text: IslandState.cfg.screenOff ? "After this long without mouse or keyboard input · audio postpones it"
-                                                : "Never · screens stay on"
+                text: IslandState.cfg.screenOff ? I18n.t("After this long without mouse or keyboard input · audio postpones it")
+                                                : I18n.t("Never · screens stay on")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -451,7 +451,7 @@ Item {
 
             Text {
                 visible: root.mons.length === 0
-                text: "No monitors reported by Hyprland."
+                text: I18n.t("No monitors reported by Hyprland.")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.8)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -516,20 +516,20 @@ Item {
                             spacing: 8
 
                             Setting {
-                                label: "Resolution"
+                                label: I18n.t("Resolution")
                                 Repeater {
                                     model: root.resolutions(card.modelData)
                                     Chip {
                                         required property var modelData
                                         label: modelData.width + "×" + modelData.height
-                                            + (modelData.width === card.modelData.native.width && modelData.height === card.modelData.native.height ? "  native" : "")
+                                            + (modelData.width === card.modelData.native.width && modelData.height === card.modelData.native.height ? "  " + I18n.t("native") : "")
                                         on: modelData.width === card.modelData.width && modelData.height === card.modelData.height
                                         onPicked: root.pickResolution(card.index, modelData)
                                     }
                                 }
                             }
                             Setting {
-                                label: "Refresh rate"
+                                label: I18n.t("Refresh rate")
                                 Repeater {
                                     model: root.rates(card.modelData)
                                     Chip {
@@ -541,7 +541,7 @@ Item {
                                 }
                             }
                             Setting {
-                                label: "Scale"
+                                label: I18n.t("Scale")
                                 Repeater {
                                     model: root.scales(card.modelData)
                                     Chip {
@@ -553,7 +553,7 @@ Item {
                                 }
                             }
                             Setting {
-                                label: "Rotation"
+                                label: I18n.t("Rotation")
                                 Repeater {
                                     model: [0, 1, 2, 3]
                                     Chip {
@@ -583,9 +583,9 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - buttons.width - 12
             wrapMode: Text.WordWrap
-            text: root.countdown > 0 ? "Keep these display settings? Reverting in " + root.countdown + " s"
-                : root.dirty ? "Not applied yet"
-                : "Saved for this set of monitors · a different set gets its own layout"
+            text: root.countdown > 0 ? I18n.t("Keep these display settings? Reverting in %1 s").arg(root.countdown)
+                : root.dirty ? I18n.t("Not applied yet")
+                : I18n.t("Saved for this set of monitors · a different set gets its own layout")
             color: root.countdown > 0 ? root.theme.fg : Qt.alpha(root.theme.on_surface_variant, 0.6)
             font.family: root.countdown > 0 ? root.theme.fontSans : root.theme.fontMono
             font.pixelSize: root.countdown > 0 ? IslandState.ts(11) : 9
@@ -595,10 +595,10 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
-            Chip { visible: root.countdown > 0; label: "Revert"; onPicked: root.revert() }
-            Chip { visible: root.countdown > 0; label: "Keep"; on: true; onPicked: root.keep() }
-            Chip { visible: root.countdown === 0 && root.dirty; label: "Undo"; onPicked: root.refresh() }
-            Chip { visible: root.countdown === 0; label: "Apply"; on: root.dirty; enabled: root.dirty && !applyProc.running; onPicked: root.apply() }
+            Chip { visible: root.countdown > 0; label: I18n.t("Revert"); onPicked: root.revert() }
+            Chip { visible: root.countdown > 0; label: I18n.t("Keep"); on: true; onPicked: root.keep() }
+            Chip { visible: root.countdown === 0 && root.dirty; label: I18n.t("Undo"); onPicked: root.refresh() }
+            Chip { visible: root.countdown === 0; label: I18n.t("Apply"); on: root.dirty; enabled: root.dirty && !applyProc.running; onPicked: root.apply() }
         }
     }
 

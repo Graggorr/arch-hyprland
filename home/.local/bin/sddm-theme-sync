@@ -151,6 +151,7 @@ def main():
         "screens": screens,
         "glass": glass(),
         "clock24h": bool(prefs.get("clock24h", False)),
+        "language": "uk" if prefs.get("language") == "uk" else "en",
         "fontSans": prefs.get("fontBody") or "Adwaita Sans",
         "fontDisplay": prefs.get("fontDisplay") or prefs.get("fontBody") or "Adwaita Sans",
         "clockMono": prefs.get("clockFont") == "mono",

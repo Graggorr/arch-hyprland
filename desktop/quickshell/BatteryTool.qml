@@ -16,6 +16,12 @@ Item {
     property var devices: IslandState.cacheGet("battery.devices", [])
     readonly property bool showing: IslandState.tool === "battery"
 
+    function statusText(s) {
+        if (I18n.en || !s) return s;
+        if (/^L |^R |^case /.test(s)) return s.replace(/\bcase\b/, I18n.t("case"));
+        return I18n.t(s);
+    }
+
     function reload() { batProc.running = true; }
 
     Process {
@@ -88,7 +94,7 @@ Item {
                     Text {
                         width: 220
                         elide: Text.ElideRight
-                        text: "Power station"
+                        text: I18n.t("Power station")
                         color: root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -163,7 +169,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
                     Text {
-                        text: "System"
+                        text: I18n.t("System")
                         color: root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(12)
@@ -174,11 +180,10 @@ Item {
                             const d = UPower.displayDevice;
                             if (!d) return "";
                             const secs = UPower.onBattery ? d.timeToEmpty : d.timeToFull;
-                            if (!secs || secs <= 0) return UPower.onBattery ? "discharging" : "charging";
+                            if (!secs || secs <= 0) return UPower.onBattery ? I18n.t("discharging") : I18n.t("charging");
                             const h = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
-                            return (UPower.onBattery ? "" : "full in ")
-                                 + (h > 0 ? h + "h " : "") + m + "m"
-                                 + (UPower.onBattery ? " left" : "");
+                            const dur = (h > 0 ? I18n.t("%1h").arg(h) + " " : "") + I18n.t("%1m").arg(m);
+                            return UPower.onBattery ? I18n.t("%1 left").arg(dur) : I18n.t("full in %1").arg(dur);
                         }
                         color: Qt.alpha(root.theme.muted, 0.85)
                         font.family: root.theme.fontSans
@@ -202,7 +207,7 @@ Item {
         Text {
             visible: root.devices.length === 0 && !Platform.hasSystemBattery
                      && !IslandState.stationKnown
-            text: "No batteries visible"
+            text: I18n.t("No batteries visible")
             color: Qt.alpha(root.theme.muted, 0.7)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(12)
@@ -269,9 +274,9 @@ Item {
                             // Bluetooth carries no charging state from an
                             // iPhone; the shared reading has the webhook's.
                             text: modelData.kind === "phone"
-                                  ? (IslandState.phoneCharging ? "Charging" : "On battery")
-                                  : devRow.alias !== "" ? modelData.name + " · " + modelData.status
-                                  : modelData.status
+                                  ? (IslandState.phoneCharging ? I18n.t("Charging") : I18n.t("On battery"))
+                                  : devRow.alias !== "" ? modelData.name + " · " + root.statusText(modelData.status)
+                                  : root.statusText(modelData.status)
                             color: Qt.alpha(root.theme.muted, 0.85)
                             font.family: root.theme.fontSans
                             font.pixelSize: IslandState.ts(9)

@@ -32,6 +32,7 @@ local scripts       = HOME .. "/.config/hypr/scripts"
 
 hl.on("hyprland.start", function()
     local autostart = {
+        "hyprpm reload -n",
         "gnome-keyring-daemon --start --components=secrets",
         "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1",
         "nm-applet --indicator",
@@ -105,7 +106,7 @@ hl.config({
     decoration = {
         rounding           = 10,
         active_opacity     = 1.0,
-        inactive_opacity   = 0.95,
+        inactive_opacity   = 0.9,
         fullscreen_opacity = 1.0,
         blur = {
             enabled           = true,
@@ -133,6 +134,26 @@ hl.config({
     },
 })
 
+-- ── Liquid glass ──────────────────────────────────────────────
+-- hyprglass draws refracting glass under every window; it shows through
+-- wherever a window is translucent (inactive windows, a terminal's own
+-- background opacity). install-glass.sh builds it with hyprpm, the
+-- autostart line above loads it at login, and the hourly updater rebuilds
+-- it after a Hyprland upgrade. Without the plugin this block is skipped.
+-- Layer glass stays off: it would draw one flat slab across the whole bar
+-- instead of glass on each pill, so the shell keeps its own frosted blur.
+-- The plugin turns shadows on when it loads; keep the shadow block above.
+if hl.plugin.hyprglass then
+    local hg = hl.plugin.hyprglass
+
+    hg.config({
+        enabled = true,
+        default_theme = "dark",
+        default_preset = "glass",
+        layers = { enabled = false },
+    })
+end
+
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.animation({ leaf = "windows",    enabled = true, speed = 4, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slide" })
@@ -142,6 +163,13 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOut
 
 -- ── Window rules ──────────────────────────────────────────────
 -- Evaluated top to bottom; later rules win.
+
+-- Glassed windows need Hyprland's own blur off: blur.new_optimizations
+-- caches its result before plugin decorations render, which hides the glass
+-- until the window is dragged. The plugin sets this itself, but a config
+-- reload re-applies these rules and would drop it; declaring it here keeps
+-- it. With the plugin absent the only effect is no blur behind windows.
+hl.window_rule({ name = "glass-no-blur", match = { class = ".*" }, no_blur = true })
 hl.window_rule({
     name   = "pavucontrol",
     match  = { class = "^(com\\.saivert\\.pwvucontrol|org\\.pulseaudio\\.pavucontrol)$" },

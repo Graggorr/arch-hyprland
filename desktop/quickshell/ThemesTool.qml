@@ -52,7 +52,7 @@ Item {
         const q = root.query.trim().toLowerCase();
         if (q === "") return root.themes;
         const qv = IslandState.searchVariants(q);
-        return root.themes.filter(t => IslandState.searchHit(t.name + " " + t.id, qv));
+        return root.themes.filter(t => IslandState.searchHit(t.name + " " + I18n.t(t.name) + " " + t.id, qv));
     }
     onResultsChanged: if (selected >= results.length) selected = Math.max(0, results.length - 1)
     // Kept in step both ways by hand: a flick on the carousel moves its own
@@ -184,7 +184,7 @@ Item {
             Text {
                 anchors.fill: parent
                 visible: search.text === ""
-                text: "Search themes…"
+                text: I18n.t("Search themes…")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.65)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(14)
@@ -359,7 +359,7 @@ Item {
                 readonly property real tallY: 13
                 x: thinX + (tallX - thinX) * slot.reveal
                 y: thinY + (tallY - thinY) * slot.reveal
-                text: slot.modelData.name.toLowerCase()
+                text: I18n.t(slot.modelData.name).toLowerCase()
                 color: slot.isSelected ? Qt.lighter(slot.modelData.primary, 1.3)
                                        : slot.modelData.text
                 font.family: slot.isSelected ? root.theme.fontDisplay : root.theme.fontSans
@@ -371,7 +371,7 @@ Item {
                 anchors.leftMargin: 8
                 anchors.baseline: nameText.baseline
                 visible: slot.isWorn
-                text: "in use"
+                text: I18n.t("in use")
                 color: Qt.alpha(slot.modelData.text, 0.6)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -412,7 +412,7 @@ Item {
     Text {
         anchors.centerIn: carousel
         visible: root.results.length === 0 && root.themes.length > 0
-        text: "Nothing matches"
+        text: I18n.t("Nothing matches")
         color: Qt.alpha(root.theme.on_surface_variant, 0.7)
         font.family: root.theme.fontSans
         font.pixelSize: IslandState.ts(12)
@@ -441,7 +441,7 @@ Item {
                 Text {
                     id: chipLabel
                     anchors.centerIn: parent
-                    text: chip.modelData === "all" ? "All monitors" : chip.modelData
+                    text: chip.modelData === "all" ? I18n.t("All monitors") : chip.modelData
                     color: chip.active ? root.theme.on_surface
                                        : Qt.alpha(root.theme.on_surface_variant, 0.6)
                     font.family: root.theme.fontSans
@@ -462,7 +462,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.rightMargin: 16
         anchors.bottomMargin: 14
-        text: "Ctrl+B wallpapers     Enter to apply"
+        text: I18n.t("Ctrl+B wallpapers     Enter to apply")
         color: Qt.alpha(root.theme.on_surface_variant, 0.6)
         font.family: root.theme.fontSans
         font.pixelSize: IslandState.ts(11)

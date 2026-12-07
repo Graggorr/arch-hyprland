@@ -70,7 +70,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: IslandState.dcInVoice && IslandState.dcChannel !== ""
                 text: IslandState.dcChannel
-                    + (IslandState.dcUsers > 1 ? "  ·  " + IslandState.dcUsers + " in channel" : "")
+                    + (IslandState.dcUsers > 1 ? "  ·  " + I18n.n("%n in channel|%n in channel", IslandState.dcUsers) : "")
                 color: Qt.alpha(root.theme.muted, 0.8)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -85,10 +85,10 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: IslandState.callDeafened ? "deafened"
+                text: IslandState.callDeafened ? I18n.t("deafened")
                     : IslandState.callMuted
-                      ? (IslandState.callRpc ? "muted in Discord" : "mic muted on this machine")
-                      : "mic live"
+                      ? (IslandState.callRpc ? I18n.t("muted in Discord") : I18n.t("mic muted on this machine"))
+                      : I18n.t("mic live")
                 color: (IslandState.callMuted || IslandState.callDeafened)
                        ? root.theme.error : Qt.alpha(root.theme.muted, 0.7)
                 font.family: root.theme.fontSans
@@ -157,7 +157,7 @@ Item {
             CallButton {
                 theme: root.theme
                 glyph: IslandState.callMuted ? "\u{f036d}" : "\u{f036c}"
-                label: IslandState.callMuted ? "Unmute" : "Mute"
+                label: IslandState.callMuted ? I18n.t("Unmute") : I18n.t("Mute")
                 fill: IslandState.callMuted ? root.theme.error : Qt.alpha(root.theme.fg, 0.12)
                 glyphColor: IslandState.callMuted ? "#ffffff" : root.theme.fg
                 onActivated: IslandState.toggleCallMute()
@@ -170,7 +170,7 @@ Item {
                 visible: IslandState.callRpc
                 theme: root.theme
                 glyph: IslandState.callDeafened ? "\u{f07ce}" : "\u{f02cb}"
-                label: IslandState.callDeafened ? "Undeafen" : "Deafen"
+                label: IslandState.callDeafened ? I18n.t("Undeafen") : I18n.t("Deafen")
                 fill: IslandState.callDeafened ? root.theme.error : Qt.alpha(root.theme.fg, 0.12)
                 glyphColor: IslandState.callDeafened ? "#ffffff" : root.theme.fg
                 onActivated: IslandState.toggleCallDeafen()
@@ -179,7 +179,7 @@ Item {
             CallButton {
                 theme: root.theme
                 glyph: "\u{f03cc}"
-                label: "Open"
+                label: I18n.t("Open")
                 fill: Qt.alpha(root.theme.fg, 0.12)
                 glyphColor: root.theme.fg
                 onActivated: IslandState.focusCall()
@@ -195,8 +195,7 @@ Item {
             width: 300
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: "Discord RPC not authorized — this mutes the device, so Discord "
-                + "still shows you unmuted. Run discord-rpc.py auth."
+            text: I18n.t("Discord RPC not authorized — this mutes the device, so Discord still shows you unmuted. Run discord-rpc.py auth.")
             color: Qt.alpha(root.theme.muted, 0.6)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(10)
@@ -220,7 +219,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "No call"
+            text: I18n.t("No call")
             color: Qt.alpha(root.theme.muted, 0.8)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(13)
@@ -228,7 +227,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Telegram, Slack and Discord calls show up here"
+            text: I18n.t("Telegram, Slack and Discord calls show up here")
             color: Qt.alpha(root.theme.muted, 0.55)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(11)

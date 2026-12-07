@@ -337,7 +337,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clk.date, "dddd, d MMMM")
+            text: I18n.date(clk.date, "dddd, d MMMM")
             color: Qt.rgba(1, 1, 1, 0.72)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(17)
@@ -526,7 +526,7 @@ Item {
             }
             Text {
                 topPadding: 34
-                text: Qt.formatDateTime(clk.date, "dddd, d MMMM").toUpperCase()
+                text: I18n.date(clk.date, "dddd, d MMMM").toUpperCase()
                 color: Qt.rgba(1, 1, 1, 0.55)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(15)
@@ -553,7 +553,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 3
                 Text {
-                    text: wx.desc
+                    text: I18n.c("weather", wx.desc)
                     color: Qt.rgba(1, 1, 1, 0.78)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(15)
@@ -601,7 +601,7 @@ Item {
                 spacing: 8
 
                 Text {
-                    text: root.player && root.player.isPlaying ? "NOW PLAYING" : "PAUSED"
+                    text: root.player && root.player.isPlaying ? I18n.t("NOW PLAYING") : I18n.t("PAUSED")
                     color: Qt.alpha(root.theme.accent, 0.9)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -664,7 +664,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 40
-            text: "\u{f033e}  password on the main display"
+            text: "\u{f033e}  " + I18n.t("password on the main display")
             color: Qt.rgba(1, 1, 1, 0.30)
             font.family: root.theme.fontSans
             font.pixelSize: IslandState.ts(11)

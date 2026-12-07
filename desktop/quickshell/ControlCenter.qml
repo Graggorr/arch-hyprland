@@ -61,39 +61,39 @@ Item {
     // tool registry, so a new tool becomes placeable without touching this.
     readonly property var defs: {
         const out = [
-            { id: "media",    kind: "media",   name: "Media",           glyph: "\u{f075a}",
+            { id: "media",    kind: "media",   name: I18n.t("Media"),           glyph: "\u{f075a}",
               minW: 3, minH: 1, sizes: [[3,2],[4,2],[5,2],[6,2],[7,2]], w: 4, h: 2 },
-            { id: "sound",    kind: "slider",  name: "Sound",           glyph: "\u{f057e}",
+            { id: "sound",    kind: "slider",  name: I18n.t("Sound"),           glyph: "\u{f057e}",
               minW: 1, minH: 1, sizes: [[1,1],[1,2],[3,1],[4,1],[5,1],[6,1],[7,1]], w: 7, h: 1 },
-            { id: "mic",      kind: "slider",  name: "Microphone",      glyph: "\u{f036c}",
+            { id: "mic",      kind: "slider",  name: I18n.t("Microphone"),      glyph: "\u{f036c}",
               minW: 1, minH: 1, sizes: [[1,1],[1,2],[3,1],[4,1],[5,1],[6,1],[7,1]], w: 4, h: 1 },
-            { id: "calendar", kind: "cal",     name: "Calendar",        glyph: "\u{f00ed}",
+            { id: "calendar", kind: "cal",     name: I18n.t("Calendar"),        glyph: "\u{f00ed}",
               minW: 1, minH: 1, sizes: [[1,1],[2,1],[2,2],[3,2],[4,2]], w: 2, h: 1 },
-            { id: "timer",    kind: "timer",   name: "Timer",           glyph: "\u{f051b}",
+            { id: "timer",    kind: "timer",   name: I18n.t("Timer"),           glyph: "\u{f051b}",
               minW: 1, minH: 1, sizes: [[1,1],[2,1],[2,2]], w: 1, h: 1 },
-            { id: "notes",    kind: "notes",   name: "Notes",           glyph: "\u{f09a5}",
+            { id: "notes",    kind: "notes",   name: I18n.t("Notes"),           glyph: "\u{f09a5}",
               minW: 1, minH: 1, sizes: [[1,1],[2,1],[2,2],[3,2]], w: 2, h: 1 },
-            { id: "notifs",   kind: "notifs",  name: "Notifications",   glyph: "\u{f009a}",
+            { id: "notifs",   kind: "notifs",  name: I18n.t("Notifications"),   glyph: "\u{f009a}",
               minW: 3, minH: 1, sizes: [[4,2],[5,2],[6,2],[7,2],[6,3],[7,3]], w: 7, h: 2 },
-            { id: "weather",  kind: "weather", name: "Weather",         glyph: "\u{e30d}",
+            { id: "weather",  kind: "weather", name: I18n.t("Weather"),         glyph: "\u{e30d}",
               minW: 1, minH: 1, sizes: [[1,1],[2,1],[3,1]], w: 2, h: 1 },
             // Every device's charge (id kept from the old mouse tile, so
             // saved layouts keep its place).
-            { id: "battery",  kind: "battery", name: "Devices",         glyph: "\u{f184f}",
+            { id: "battery",  kind: "battery", name: I18n.t("Devices"),         glyph: "\u{f184f}",
               minW: 1, minH: 1, sizes: [[1,1],[2,1],[3,1],[4,1],[2,2],[3,2],[4,2]], w: 2, h: 1 },
-            { id: "layout",   kind: "toggle",  name: "Layout",          glyph: "\u{f030c}",
+            { id: "layout",   kind: "toggle",  name: I18n.c("keyboard", "Layout"),          glyph: "\u{f030c}",
               sizes: [[1,1],[2,1]], w: 1, h: 1 },
             // Two related switches sharing one tile, each half its own
             // control (click and right-click as its standalone toggle).
-            { id: "conn",     kind: "pair",    name: "Connections",     glyph: "\u{f0200}", parts: ["network", "bluetooth"],
+            { id: "conn",     kind: "pair",    name: I18n.t("Connections"),     glyph: "\u{f0200}", parts: ["network", "bluetooth"],
               minW: 2, minH: 1, sizes: [[2,1],[3,1],[4,1],[2,2]], w: 4, h: 1 },
-            { id: "gaming",   kind: "pair",    name: "Gaming",          glyph: "\u{f05ba}", parts: ["gamemode", "record"],
+            { id: "gaming",   kind: "pair",    name: I18n.t("Gaming"),          glyph: "\u{f05ba}", parts: ["gamemode", "record"],
               minW: 2, minH: 1, sizes: [[2,1],[3,1],[4,1],[2,2]], w: 2, h: 1 },
-            { id: "nightlight", kind: "toggle", name: "Night light",    glyph: "\u{f0594}",
+            { id: "nightlight", kind: "toggle", name: I18n.t("Night light"),    glyph: "\u{f0594}",
               sizes: [[1,1],[2,1]], w: 1, h: 1 },
-            { id: "updates",  kind: "toggle",  name: "Updates",         glyph: "\u{f06b0}",
+            { id: "updates",  kind: "toggle",  name: I18n.t("Updates"),         glyph: "\u{f06b0}",
               sizes: [[1,1],[2,1]], w: 1, h: 1 },
-            { id: "lock",     kind: "toggle",  name: "Lock",            glyph: "\u{f033e}",
+            { id: "lock",     kind: "toggle",  name: I18n.t("Lock"),            glyph: "\u{f033e}",
               sizes: [[1,1],[2,1]], w: 1, h: 1 }
         ];
         const ts = IslandState.tools;
@@ -386,7 +386,7 @@ Item {
         const ds = Bluetooth.devices ? Bluetooth.devices.values : [];
         for (let i = 0; i < ds.length; i++)
             if (ds[i].connected) return ds[i].deviceName || ds[i].name;
-        return root.btAdapter && root.btAdapter.enabled ? "no device" : "off";
+        return root.btAdapter && root.btAdapter.enabled ? I18n.t("no device") : I18n.t("off");
     }
 
     // Same probe as the status circle: the one battery this machine has.
@@ -458,7 +458,7 @@ Item {
             return { glyph: k === "vpn" ? "\u{f0582}" : k === "wifi" ? "\u{f05a9}"
                           : k === "disconnected" || k === "" ? "\u{f002a}" : "\u{f0200}",
                      label: k === "vpn" ? "VPN" : k === "wifi" ? "Wi-Fi"
-                          : k === "ethernet" ? "Wired" : "Network",
+                          : k === "ethernet" ? I18n.t("Wired") : I18n.t("Network"),
                      sub: IslandState.netName,
                      on: k === "vpn", tint: root.theme.accent };
         }
@@ -475,45 +475,45 @@ Item {
             return { glyph: IslandState.gameModeName === "auto" ? "\u{f18f2}"
                           : IslandState.gameModeName === "on" ? "\u{f05ba}"
                           : "\u{f05bb}",
-                     label: "Game mode",
+                     label: I18n.c("tile", "Game mode"),
                      sub: IslandState.gameName !== "" ? IslandState.gameName
-                        : IslandState.gameModeName,
+                        : I18n.t(IslandState.gameModeName),
                      on: IslandState.gameMode,
                      tint: IslandState.gameModeName === "on" ? root.theme.warn
                          : IslandState.gameModeName === "off" ? root.theme.accent3
                          : root.theme.accent };
         case "layout":
             return { glyph: "\u{f030c}",
-                     label: IslandState.layoutCode !== "" ? IslandState.layoutCode : "Layout",
+                     label: IslandState.layoutCode !== "" ? IslandState.layoutCode : I18n.c("keyboard", "Layout"),
                      sub: IslandState.layoutName, on: false, tint: root.theme.accent3 };
         case "nightlight":
-            return { glyph: IslandState.nightOn ? "\u{f0594}" : "\u{f0599}", label: "Night light", short: "Night",
-                     sub: IslandState.nightOn ? IslandState.nightTemp + " K" : "off",
+            return { glyph: IslandState.nightOn ? "\u{f0594}" : "\u{f0599}", label: I18n.t("Night light"), short: I18n.t("Night"),
+                     sub: IslandState.nightOn ? IslandState.nightTemp + " K" : I18n.t("off"),
                      on: IslandState.nightOn, tint: root.theme.accent2 };
         case "record":
-            return { glyph: "\u{f044a}", label: IslandState.obsRecording ? "Recording" : "Record",
+            return { glyph: "\u{f044a}", label: IslandState.obsRecording ? I18n.t("Recording") : I18n.t("Record"),
                      sub: IslandState.obsRecording ? IslandState.obsTimecode
-                        : IslandState.obsNeedsRestart ? "restart OBS"
-                        : IslandState.obsRunning ? "OBS ready" : "starts OBS",
+                        : IslandState.obsNeedsRestart ? I18n.t("restart OBS")
+                        : IslandState.obsRunning ? I18n.t("OBS ready") : I18n.t("starts OBS"),
                      on: IslandState.obsRecording, tint: root.theme.error };
         case "updates":
             return { glyph: root.updatesReboot ? "\u{f0709}" : "\u{f06b0}",
-                     label: root.updatesReboot ? "Reboot needed" : "Updates",
-                     sub: (root.updates < 0 ? "checking\u{2026}"
-                        : root.updates === 0 ? "up to date" : root.updates + " pending")
-                        + (root.updatesLastRun !== "" ? " \u{00b7} auto-ran " + root.updatesLastRun : ""),
+                     label: root.updatesReboot ? I18n.t("Reboot needed") : I18n.t("Updates"),
+                     sub: (root.updates < 0 ? I18n.t("checking…")
+                        : root.updates === 0 ? I18n.t("up to date") : I18n.n("%n pending|%n pending", root.updates))
+                        + (root.updatesLastRun !== "" ? " \u{00b7} " + I18n.t("auto-ran %1").arg(I18n.weekdays(root.updatesLastRun)) : ""),
                      on: root.updates > 0 || root.updatesReboot,
                      tint: root.updatesReboot ? root.theme.warn : root.theme.accent2 };
         case "profile":
             return { glyph: PowerProfiles.profile === PowerProfile.PowerSaver ? "\u{f06b1}" : "\u{f0241}",
-                     label: "Profile",
-                     sub: PowerProfiles.profile === PowerProfile.PowerSaver ? "saver"
-                        : PowerProfiles.profile === PowerProfile.Performance ? "performance"
-                        : "balanced",
+                     label: I18n.t("Profile"),
+                     sub: PowerProfiles.profile === PowerProfile.PowerSaver ? I18n.t("saver")
+                        : PowerProfiles.profile === PowerProfile.Performance ? I18n.t("performance")
+                        : I18n.t("balanced"),
                      on: PowerProfiles.profile !== PowerProfile.Balanced,
                      tint: root.theme.accent };
         case "lock":
-            return { glyph: "\u{f033e}", label: "Lock", sub: "session",
+            return { glyph: "\u{f033e}", label: I18n.t("Lock"), sub: I18n.t("session"),
                      on: false, tint: root.theme.accent3 };
         }
         return { glyph: "\u{f0128}", label: id, sub: "", on: false, tint: root.theme.accent };
@@ -590,7 +590,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 // The same formatter the pill capsule runs this value
                 // through, so an hour-long call rolls to h:mm:ss in both.
-                text: "On a call · " + IslandState.timerFmt(IslandState.callSecs)
+                text: I18n.t("On a call · %1").arg(IslandState.timerFmt(IslandState.callSecs))
                 color: root.theme.fg
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(12)
@@ -621,7 +621,7 @@ Item {
                 color: openHov.hovered ? Qt.alpha(root.theme.fg, 0.12) : Qt.alpha(root.theme.fg, 0.06)
                 Text {
                     anchors.centerIn: parent
-                    text: "open"
+                    text: I18n.t("open")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(11)
@@ -1257,7 +1257,7 @@ Item {
             readonly property string devName: {
                 const n = sTile.isMic ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink;
                 if (!n) return "\u{2014}";
-                return n.nickname || n.description || n.name || "device";
+                return n.nickname || n.description || n.name || I18n.t("device");
             }
 
             // ── 1x1 face: a circle, the level as its ring ─────
@@ -1324,7 +1324,7 @@ Item {
                     // and spend the rest on detail
                     height: sTile.ah === 1 ? sTile.height : 54
                     theme: root.theme
-                    label: sTile.isMic ? "Microphone" : "Sound"
+                    label: sTile.isMic ? I18n.t("Microphone") : I18n.t("Sound")
                     glyph: sTile.glyphNow
                     muted: sTile.audio ? sTile.audio.muted : false
                     value: sTile.audio ? sTile.audio.volume : 0
@@ -1513,7 +1513,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 visible: !mTile.active
-                text: "Nothing playing"
+                text: I18n.t("Nothing playing")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.6)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -1781,7 +1781,7 @@ Item {
                 spacing: 0
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(calClk.date, "ddd").toUpperCase()
+                    text: I18n.date(calClk.date, "ddd").toUpperCase()
                     color: root.theme.accent
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(9)
@@ -1806,7 +1806,7 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: calTile.upcoming.length > 0
-                    text: calTile.upcoming.length + " ahead"
+                    text: I18n.n("%n ahead|%n ahead", calTile.upcoming.length)
                     color: Qt.alpha(root.theme.on_surface_variant, 0.75)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(8)
@@ -1832,7 +1832,7 @@ Item {
                     Text {
                         width: parent.width
                         elide: Text.ElideRight
-                        text: calTile.nextUp ? calTile.nextUp.title : "Nothing ahead today"
+                        text: calTile.nextUp ? calTile.nextUp.title : I18n.t("Nothing ahead today")
                         color: calTile.nextUp ? root.theme.fg
                                               : Qt.alpha(root.theme.on_surface_variant, 0.6)
                         font.family: root.theme.fontSans
@@ -1846,8 +1846,8 @@ Item {
                         text: {
                             const n = calTile.nextUp;
                             if (!n) return "";
-                            if (n.overdue === true) return "overdue";
-                            if (n.allday === true) return "all day";
+                            if (n.overdue === true) return I18n.t("overdue");
+                            if (n.allday === true) return I18n.t("all day");
                             return n.start + (n.end !== "" ? " \u{2013} " + n.end : "");
                         }
                         color: calTile.nextUp && calTile.nextUp.overdue === true
@@ -1873,7 +1873,7 @@ Item {
                     Text {
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 2
-                        text: Qt.formatDate(calClk.date, "MMMM yyyy")
+                        text: I18n.locale.standaloneMonthName(calClk.date.getMonth(), Locale.LongFormat) + " " + calClk.date.getFullYear()
                         color: Qt.alpha(root.theme.on_surface_variant, 0.75)
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(10)
@@ -1882,7 +1882,7 @@ Item {
 
                 Text {
                     visible: calTile.upcoming.length === 0
-                    text: "Nothing ahead today"
+                    text: I18n.t("Nothing ahead today")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.55)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -1905,7 +1905,7 @@ Item {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 38
-                            text: agRow.modelData.allday === true ? "day"
+                            text: agRow.modelData.allday === true ? I18n.t("day")
                                 : agRow.modelData.overdue === true ? "!"
                                 : agRow.modelData.start
                             color: agRow.modelData.overdue === true
@@ -1975,8 +1975,8 @@ Item {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Timer" + (tmTile.aw >= 2 && tmTile.live
-                          ? (IslandState.timerRunning ? " · running" : " · paused") : "")
+                    text: I18n.t("Timer") + (tmTile.aw >= 2 && tmTile.live
+                          ? " · " + (IslandState.timerRunning ? I18n.t("running") : I18n.t("paused")) : "")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(8)
@@ -2052,7 +2052,7 @@ Item {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: noTile.notes.length > 0 ? noTile.notes.length + " notes" : "Notes"
+                    text: noTile.notes.length > 0 ? I18n.n("%n note|%n notes", noTile.notes.length) : I18n.t("Notes")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(8)
@@ -2084,7 +2084,7 @@ Item {
                     Text {
                         width: parent.width
                         elide: Text.ElideRight
-                        text: noTile.topNote ? noTile.topNote.title : "No notes yet"
+                        text: noTile.topNote ? noTile.topNote.title : I18n.t("No notes yet")
                         color: noTile.topNote ? root.theme.fg
                                           : Qt.alpha(root.theme.on_surface_variant, 0.6)
                         font.family: root.theme.fontSans
@@ -2097,7 +2097,7 @@ Item {
                         elide: Text.ElideRight
                         text: noTile.topNote
                               ? noTile.topNote.when + (noTile.notes.length > 1
-                                    ? " · " + (noTile.notes.length - 1) + " more" : "")
+                                    ? " · " + I18n.n("%n more|%n more", noTile.notes.length - 1) : "")
                               : ""
                         color: Qt.alpha(root.theme.on_surface_variant, 0.7)
                         font.family: root.theme.fontSans
@@ -2126,7 +2126,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Notes" + (noTile.notes.length > 0 ? " · " + noTile.notes.length : "")
+                        text: I18n.t("Notes") + (noTile.notes.length > 0 ? " · " + noTile.notes.length : "")
                         color: root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -2136,7 +2136,7 @@ Item {
 
                 Text {
                     visible: noTile.notes.length === 0
-                    text: "No notes yet"
+                    text: I18n.t("No notes yet")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.55)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(10)
@@ -2259,7 +2259,7 @@ Item {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "System"
+                    text: I18n.t("System")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(8)
@@ -2285,7 +2285,7 @@ Item {
                 Repeater {
                     model: [
                         { key: "cpu", label: "cpu" },
-                        { key: "mem", label: "mem" },
+                        { key: "mem", label: I18n.t("mem") },
                         { key: "gpu", label: "gpu" }
                     ]
                     Column {
@@ -2361,7 +2361,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Notifications" + (nTile.list.length > 0 ? " · " + nTile.list.length : "")
+                        text: I18n.t("Notifications") + (nTile.list.length > 0 ? " · " + nTile.list.length : "")
                         color: root.theme.fg
                         font.family: root.theme.fontSans
                         font.pixelSize: IslandState.ts(11)
@@ -2433,7 +2433,7 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     topPadding: 3
-                    text: "All caught up"
+                    text: I18n.t("All caught up")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(11)
@@ -2442,8 +2442,8 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: nTile.height >= 130
-                    text: "Nothing new since " + IslandState.clockHours(IslandState.quietSince) + ":"
-                          + ("0" + IslandState.quietSince.getMinutes()).slice(-2)
+                    text: I18n.t("Nothing new since %1").arg(IslandState.clockHours(IslandState.quietSince) + ":"
+                          + ("0" + IslandState.quietSince.getMinutes()).slice(-2))
                     color: Qt.alpha(root.theme.on_surface_variant, 0.7)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(9)
@@ -2594,7 +2594,7 @@ Item {
                         spacing: 1
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: hourCell.index === 0 ? "now"
+                            text: hourCell.index === 0 ? I18n.t("now")
                                 : ("0" + hourCell.modelData.hour).slice(-2)
                             color: hourCell.index === 0 ? root.theme.accent
                                  : Qt.alpha(root.theme.on_surface_variant, 0.75)
@@ -2626,7 +2626,7 @@ Item {
                 Repeater {
                     model: [
                         { g: "\u{e373}", v: IslandState.wxHumidity !== "" ? IslandState.wxHumidity + "%" : "" },
-                        { g: "\u{e34c}", v: IslandState.wxWind !== "" ? IslandState.wxWind + " km/h" : "" },
+                        { g: "\u{e34c}", v: IslandState.wxWind !== "" ? I18n.t("%1 km/h").arg(IslandState.wxWind) : "" },
                         { g: "\u{f059a}", v: IslandState.wxSunset }
                     ]
                     Row {
@@ -2666,7 +2666,7 @@ Item {
                     anchors.horizontalCenter: wTile.vertical ? parent.horizontalCenter : undefined
                     width: Math.min(implicitWidth, wTile.hoursInline ? 64 : wTile.width - 16)
                     elide: Text.ElideRight
-                    text: IslandState.wxDesc
+                    text: I18n.c("weather", IslandState.wxDesc)
                     color: Qt.alpha(root.theme.on_surface_variant, 0.85)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(9)
@@ -2674,7 +2674,7 @@ Item {
                 Text {
                     visible: (wTile.aw >= 2 || wTile.vertical) && IslandState.wxFeels !== ""
                     anchors.horizontalCenter: wTile.vertical ? parent.horizontalCenter : undefined
-                    text: "feels " + IslandState.wxFeels + "\u{00b0}"
+                    text: I18n.t("feels %1").arg(IslandState.wxFeels + "\u{00b0}")
                     color: Qt.alpha(root.theme.on_surface_variant, 0.7)
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(9)
@@ -2783,7 +2783,7 @@ Item {
             Text {
                 visible: dTile.list.length === 0
                 anchors.centerIn: parent
-                text: "\u{f184f}  no devices"
+                text: "\u{f184f}  " + I18n.t("no devices")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.6)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)

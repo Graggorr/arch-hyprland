@@ -14,7 +14,7 @@ usage() {
     cat <<'USAGE'
 usage: ./install.sh [options] [step ...]
 
-steps:   packages  wallpapers  desktop  dotfiles  monitors  system  sync   (default: all, in this order)
+steps:   packages  wallpapers  desktop  dotfiles  monitors  system  glass  sync   (default: all, in this order)
 
 options:
   --no-gaming    skip Steam, gamescope, gamemode and the 32-bit multilib repo
@@ -32,7 +32,7 @@ for arg in "$@"; do
         --no-updates) WANT_UPDATES=0 ;;
         --no-wallpapers) WANT_WALLPAPERS=0 ;;
         -h|--help)   usage; exit 0 ;;
-        packages|wallpapers|desktop|dotfiles|monitors|system|sync) STEPS+=("$arg") ;;
+        packages|wallpapers|desktop|dotfiles|monitors|system|glass|sync) STEPS+=("$arg") ;;
         *) echo "unknown argument: $arg" >&2; usage >&2; exit 2 ;;
     esac
 done
@@ -40,7 +40,7 @@ done
 if [ "${#STEPS[@]}" -eq 0 ]; then
     STEPS=(packages)
     [ "$WANT_WALLPAPERS" -eq 1 ] && STEPS+=(wallpapers)
-    STEPS+=(desktop dotfiles monitors system)
+    STEPS+=(desktop dotfiles monitors system glass)
     [ "$WANT_UPDATES" -eq 1 ] && STEPS+=(sync)
 fi
 
@@ -57,6 +57,13 @@ if systemctl --user is-enabled desktop-sync.timer >/dev/null 2>&1; then
 else
     UPDATES_NOTE="    Automatic updates are off: this desktop is yours to change and stays
     exactly as it is. ./update.sh --on turns them on."
+fi
+
+GLASS_NOTE=""
+if ! glass_loaded; then
+    GLASS_NOTE="      - Liquid glass on windows: run $REPO_ROOT/install-glass.sh once
+        from a terminal inside the new session (it needs Hyprland running).
+"
 fi
 
 cat <<NEXT
@@ -76,6 +83,6 @@ cat <<NEXT
         ~/.config/hypr/hyprland.lua (currently "us,ua", Ctrl+Shift switches).
       - Sign in to Brave, Telegram, Discord, Spotify and Claude.
       - Steam downloads Proton on first launch of a Windows game.
-
+$GLASS_NOTE
 $UPDATES_NOTE
 NEXT

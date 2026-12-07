@@ -45,7 +45,10 @@ Item {
         Text {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            text: Qt.formatDateTime(root.shown, "MMMM yyyy")
+            text: {
+                const s = I18n.locale.standaloneMonthName(root.shown.getMonth(), Locale.LongFormat) + " " + root.shown.getFullYear();
+                return s.charAt(0).toUpperCase() + s.slice(1);
+            }
             color: root.theme.fg
             font.family: root.theme.fontDisplay
             font.pixelSize: IslandState.ts(16)
@@ -96,7 +99,7 @@ Item {
                 width: root.cellW; height: 18
                 Text {
                     anchors.centerIn: parent
-                    text: modelData
+                    text: I18n.t(modelData)
                     color: index > 4 ? Qt.alpha(root.theme.accent2, 0.75)
                                      : Qt.alpha(root.theme.muted, 0.8)
                     font.family: root.theme.fontSans

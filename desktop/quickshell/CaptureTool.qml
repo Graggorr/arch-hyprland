@@ -59,10 +59,10 @@ Item {
     Timer { id: flashOff; interval: 900; onTriggered: root.flash = "" }
 
     readonly property var actions: [
-        { label: "Area",   glyph: "\u{f0486}", verb: "shot", arg: "area"   },
-        { label: "Window", glyph: "\u{f05d1}", verb: "shot", arg: "window" },
-        { label: "Screen", glyph: "\u{f0379}", verb: "shot", arg: "output" },
-        { label: "Colour", glyph: "\u{f0765}", verb: "pick", arg: ""       }
+        { label: I18n.t("Area"),   glyph: "\u{f0486}", verb: "shot", arg: "area"   },
+        { label: I18n.t("Window"), glyph: "\u{f05d1}", verb: "shot", arg: "window" },
+        { label: I18n.t("Screen"), glyph: "\u{f0379}", verb: "shot", arg: "output" },
+        { label: I18n.t("Colour"), glyph: "\u{f0765}", verb: "pick", arg: ""       }
     ]
 
     // ── recording ─────────────────────────────────────────────────
@@ -174,7 +174,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
                 Text {
-                    text: root.recording ? "Recording" : "Record screen"
+                    text: root.recording ? I18n.t("Recording") : I18n.t("Record screen")
                     color: root.recording ? root.theme.error : root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(12)
@@ -182,8 +182,8 @@ Item {
                 }
                 Text {
                     text: root.recording ? IslandState.obsTimecode + "  ·  OBS"
-                        : IslandState.obsNeedsRestart ? "restart OBS to enable control"
-                        : (root.obsRunning ? "OBS ready" : "starts OBS")
+                        : IslandState.obsNeedsRestart ? I18n.t("restart OBS to enable control")
+                        : (root.obsRunning ? I18n.t("OBS ready") : I18n.t("starts OBS"))
                     color: IslandState.obsNeedsRestart ? root.theme.accent2
                                                        : Qt.alpha(root.theme.muted, 0.9)
                     font.family: root.theme.fontMono
@@ -196,7 +196,7 @@ Item {
                 anchors.right: obsBtn.left
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                text: "open OBS"
+                text: I18n.t("open OBS")
                 color: oh.hovered ? root.theme.accent : Qt.alpha(root.theme.muted, 0.8)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -216,7 +216,7 @@ Item {
                 Behavior on color { ColorAnimation { duration: 140 } }
                 Text {
                     anchors.centerIn: parent
-                    text: root.recording ? "Stop" : "Start"
+                    text: root.recording ? I18n.t("Stop") : I18n.t("Start")
                     color: root.theme.fg
                     font.family: root.theme.fontSans
                     font.pixelSize: IslandState.ts(11)
@@ -249,7 +249,7 @@ Item {
             Text {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Picked colours"
+                text: I18n.t("Picked colours")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -259,7 +259,7 @@ Item {
             Text {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.flash !== "" ? root.flash + " copied" : "click to copy"
+                text: root.flash !== "" ? I18n.t("%1 copied").arg(root.flash) : I18n.t("click to copy")
                 color: root.flash !== "" ? root.theme.success : Qt.alpha(root.theme.muted, 0.8)
                 font.family: root.theme.fontMono
                 font.pixelSize: 9
@@ -317,7 +317,7 @@ Item {
             Text {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Recent"
+                text: I18n.t("Recent")
                 color: Qt.alpha(root.theme.on_surface_variant, 0.9)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(11)
@@ -327,7 +327,7 @@ Item {
             Text {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: "open folder"
+                text: I18n.t("open folder")
                 color: fh.hovered ? root.theme.accent : Qt.alpha(root.theme.muted, 0.85)
                 font.family: root.theme.fontSans
                 font.pixelSize: IslandState.ts(10)
@@ -345,8 +345,8 @@ Item {
                 theme: root.theme
                 maxWidth: parent.width - 20
                 glyph: "\u{f0104}"
-                title: "No screenshots yet"
-                sub: "Shots taken here land in ~/Pictures/Screenshots; the Print keys copy without saving"
+                title: I18n.t("No screenshots yet")
+                sub: I18n.t("Shots taken here land in ~/Pictures/Screenshots; the Print keys copy without saving")
             }
         }
 
@@ -389,7 +389,7 @@ Item {
                         color: Qt.rgba(0, 0, 0, 0.55)
                         Text {
                             anchors.centerIn: parent
-                            text: thumb.modelData.when
+                            text: I18n.en || !thumb.modelData.ts ? thumb.modelData.when : I18n.ago(thumb.modelData.ts)
                             color: "#ffffff"
                             font.family: root.theme.fontMono
                             font.pixelSize: 9

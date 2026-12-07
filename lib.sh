@@ -78,3 +78,25 @@ restart_shell_if_safe() {
     rm -f "$STATE_DIR/restart-pending"
     note "restarted the shell"
 }
+
+GLASS_REPO=https://github.com/hyprnux/hyprglass
+
+hyprland_running() {
+    [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl version >/dev/null 2>&1
+}
+
+glass_list() {
+    hyprpm list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g'
+}
+
+glass_added() {
+    command -v hyprpm >/dev/null 2>&1 && glass_list | grep -q 'Plugin hyprglass'
+}
+
+glass_enabled() {
+    command -v hyprpm >/dev/null 2>&1 && glass_list | grep -A1 'Plugin hyprglass' | grep -q 'enabled: true'
+}
+
+glass_loaded() {
+    hyprctl plugin list 2>/dev/null | grep -q 'Plugin hyprglass'
+}

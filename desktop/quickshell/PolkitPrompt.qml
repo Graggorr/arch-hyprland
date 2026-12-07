@@ -41,15 +41,15 @@ Scope {
 
     readonly property bool wantsPassword: keyringActive ? kr.type === "password" : true
     readonly property bool wantsConfirm: keyringActive && kr.type === "password" && kr.passwordNew
-    readonly property string heading: keyringActive ? (kr.message || kr.title || "Authentication required")
-                                                    : "Authentication required"
+    readonly property string heading: keyringActive ? (kr.message || kr.title || I18n.t("Authentication required"))
+                                                    : I18n.t("Authentication required")
     readonly property string bodyText: keyringActive ? (kr.description || kr.title) : (flow ? flow.message : "")
     readonly property string subText: keyringActive ? (kr.title !== heading && kr.description !== "" ? kr.title : "")
                                                     : (flow ? flow.actionId : "")
     readonly property string errorText: keyringActive ? (krError !== "" ? krError : kr.warning)
         : !flow ? ""
         : flow.supplementaryMessage !== "" ? flow.supplementaryMessage
-        : flow.failed ? "Wrong password, try again" : ""
+        : flow.failed ? I18n.t("Wrong password, try again") : ""
     readonly property bool errorIsError: keyringActive ? true : (flow !== null && (flow.supplementaryIsError || flow.failed))
     readonly property bool inputEnabled: keyringActive ? !krBusy : (flow !== null && flow.isResponseRequired)
 
@@ -280,9 +280,9 @@ Scope {
                     Text {
                         visible: root.wantsPassword
                         text: {
-                            if (root.wantsConfirm) return "New password";
+                            if (root.wantsConfirm) return I18n.t("New password");
                             const p = root.flow ? root.flow.inputPrompt.trim() : "";
-                            return p === "" || p === "Password:" ? "Password" : p.replace(/:$/, "");
+                            return p === "" || p === "Password:" ? I18n.t("Password") : p.replace(/:$/, "");
                         }
                         color: Qt.alpha(root.theme.on_surface_variant, 0.80)
                         font.family: root.theme.fontSans
@@ -330,7 +330,7 @@ Scope {
                             Text {
                                 anchors.fill: parent
                                 visible: field.text === ""
-                                text: "Enter your password"
+                                text: I18n.t("Enter your password")
                                 color: Qt.alpha(root.theme.on_surface_variant, 0.6)
                                 font: field.font
                                 verticalAlignment: Text.AlignVCenter
@@ -371,7 +371,7 @@ Scope {
                             Text {
                                 anchors.fill: parent
                                 visible: field2.text === ""
-                                text: "Repeat the password"
+                                text: I18n.t("Repeat the password")
                                 color: Qt.alpha(root.theme.on_surface_variant, 0.6)
                                 font: field2.font
                                 verticalAlignment: Text.AlignVCenter
@@ -435,10 +435,10 @@ Scope {
 
                             Repeater {
                                 model: [
-                                    { id: "cancel", label: "Cancel" },
-                                    { id: "ok", label: !root.keyringActive ? "Authenticate"
-                                                     : root.kr.type === "confirm" ? "Continue"
-                                                     : root.wantsConfirm ? "Create" : "Unlock" }
+                                    { id: "cancel", label: I18n.t("Cancel") },
+                                    { id: "ok", label: !root.keyringActive ? I18n.t("Authenticate")
+                                                     : root.kr.type === "confirm" ? I18n.t("Continue")
+                                                     : root.wantsConfirm ? I18n.t("Create") : I18n.t("Unlock") }
                                 ]
                                 Rectangle {
                                     id: btn
@@ -485,7 +485,7 @@ Scope {
             if (root.keyringActive) {
                 if (root.krBusy) return;
                 if (root.wantsConfirm && field.text !== field2.text) {
-                    root.krError = "The passwords do not match";
+                    root.krError = I18n.t("The passwords do not match");
                     win.refocus(true);
                     return;
                 }
