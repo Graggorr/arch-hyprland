@@ -679,14 +679,30 @@ Item {
         id: timerC
         Slot {
             id: tSlot
-            readonly property color tone: IslandState.timerDone ? root.theme.warn
+            // An alarm that is ringing, or snoozed with no timer to show,
+            // borrows the timer's slot rather than growing an item of its own.
+            readonly property bool ring: IslandState.alarmRinging
+            readonly property bool snz: !ring && IslandState.alarmSnoozed && IslandState.timerTotal <= 0
+            readonly property bool urgent: tSlot.ring || IslandState.timerDone
+            readonly property color tone: tSlot.urgent ? root.theme.warn
+                : tSlot.snz ? root.theme.muted
                 : IslandState.timerRunning ? root.theme.accent2 : root.theme.muted
             active: root.isOpen("timer")
             onClicked: (b) => {
+                if (tSlot.ring || tSlot.snz) {
+                    if (b === Qt.RightButton) IslandState.alarmStop();
+                    else if (b === Qt.MiddleButton) IslandState.alarmSnooze();
+                    else {
+                        IslandState.clockTab = "alarm";
+                        IslandState.toggleDirect("timer", root.screenName);
+                    }
+                    return;
+                }
                 if (b === Qt.RightButton) IslandState.timerReset();
                 else if (b === Qt.MiddleButton) IslandState.timerToggle();
                 else {
                     IslandState.timerAlarmStop();
+                    if (IslandState.timerTotal > 0) IslandState.clockTab = "timer";
                     IslandState.toggleDirect("timer", root.screenName);
                 }
             }
@@ -699,20 +715,22 @@ Item {
                     width: Math.min(root.band - 8, 20); height: width
                     RingProgress {
                         anchors.fill: parent
-                        progress: IslandState.timerProgress
+                        progress: tSlot.ring ? 1
+                            : tSlot.snz ? 1 - IslandState.alarmSnoozeLeft / (IslandState.alarmSnoozeMins * 60)
+                            : IslandState.timerProgress
                         ring: tSlot.tone
                         track: root.theme.fg
                         thickness: 2
                     }
                     Text {
                         anchors.centerIn: parent
-                        text: IslandState.timerDone ? "\u{f0020}" : "\u{f051b}"
+                        text: tSlot.urgent || tSlot.snz ? "\u{f0020}" : "\u{f051b}"
                         color: tSlot.tone
                         font.family: root.theme.fontMono
                         font.pixelSize: Math.round(parent.width * 0.55)
                     }
                     SequentialAnimation on opacity {
-                        running: IslandState.timerDone
+                        running: tSlot.urgent
                         loops: Animation.Infinite
                         onStopped: tRing.opacity = 1
                         NumberAnimation { to: 0.35; duration: 450; easing.type: Easing.InOutSine }
@@ -720,9 +738,13 @@ Item {
                     }
                 }
                 Label {
-                    text: IslandState.timerText
+                    text: tSlot.ring ? IslandState.alarmRingText
+                        : tSlot.snz ? IslandState.timerFmt(IslandState.alarmSnoozeLeft)
+                        : IslandState.timerText
                     font.features: { "tnum": 1 }
-                    color: IslandState.timerDone ? root.theme.warn
+                    color: tSlot.urgent ? root.theme.warn
+                         : tSlot.snz ? Qt.alpha(root.theme.fg, 0.6)
+                         : IslandState.timerDone ? root.theme.warn
                          : IslandState.timerRunning ? root.theme.fg : Qt.alpha(root.theme.fg, 0.6)
                 }
             }
@@ -1262,6 +1284,18 @@ Item {
             break;
         }
         case "timer":
+            if (IslandState.alarmRinging) {
+                L.push(I18n.t("Alarm · %1").arg(IslandState.alarmRingText)
+                       + (IslandState.alarmRingLabel ? " · " + IslandState.alarmRingLabel : ""),
+                       I18n.t("Click: open · Middle-click: snooze · Right-click: stop"));
+                break;
+            }
+            if (IslandState.alarmSnoozed && IslandState.timerTotal <= 0) {
+                L.push(I18n.t("%1 snoozed · rings in %2").arg(IslandState.alarmSnoozeText)
+                           .arg(IslandState.timerFmt(IslandState.alarmSnoozeLeft)),
+                       I18n.t("Click: open · Right-click: stop"));
+                break;
+            }
             if (IslandState.timerTotal <= 0) break;
             L.push((IslandState.timerDone ? I18n.t("Timer · %1 · done") : IslandState.timerRunning ? I18n.t("Timer · %1 left") : I18n.t("Timer · %1 · paused")).arg(IslandState.timerText),
                    I18n.t("Click: open · Middle-click: pause · Right-click: clear"));
@@ -1385,7 +1419,7 @@ Item {
     function present(id) {
         switch (id) {
         case "call": return IslandState.inCall;
-        case "timer": return IslandState.timerTotal > 0;
+        case "timer": return IslandState.timerTotal > 0 || IslandState.alarmRinging || IslandState.alarmSnoozed;
         case "media": return IslandState.mediaPlaying;
         case "status": return IslandState.micInUse || IslandState.videoInUse;
         case "notifs": return IslandState.dnd || IslandState.unreadCount > 0;

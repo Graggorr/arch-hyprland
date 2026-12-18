@@ -56,6 +56,7 @@ case "${1:-get}" in
         ;;
     resume)
         hyprctl dispatch 'hl.dsp.dpms({ action = "on" })'
+        "$HOME/.local/bin/rgb-screens" on
         ;;
     *)
         echo "usage: idle-mode.sh get | set <sleep|off> | cycle | timeout | resume" >&2

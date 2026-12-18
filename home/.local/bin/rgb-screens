@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+import fcntl
+import glob
+import json
+import os
+import select
+import sys
+
+STATE = os.path.expanduser("~/.local/state/quickshell")
+SAVED = os.path.join(STATE, "rgb-board.json")
+LOCK = os.path.join(STATE, "rgb-screens.lock")
+
+BOARD_ID = ":000026CE:000001A2"
+READ_HEADER, READ_ZONE, SET_ZONE = 0x14, 0x11, 0x10
+
+WOOTING_VID = "000031E3"
+RESET_ALL, COLOR_INIT, RAW_COLORS = 32, 33, 11
+MATRIX_BYTES = 6 * 21 * 2
+
+
+def hidiocsfeature(n):
+    return (3 << 30) | (n << 16) | (ord("H") << 8) | 0x06
+
+
+def output_reports(desc):
+    sizes, rid, count, i = {}, 0, 0, 0
+    while i < len(desc):
+        head = desc[i]
+        n = (0, 1, 2, 4)[head & 3]
+        val = int.from_bytes(desc[i + 1:i + 1 + n], "little")
+        tag = head & 0xFC
+        if tag == 0x84:
+            rid = val
+        elif tag == 0x94:
+            count = val
+        elif tag == 0x90:
+            sizes[rid] = count
+        i += 1 + n
+    return sizes
+
+
+def wooting_nodes():
+    for sysdir in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
+        try:
+            uevent = open(f"{sysdir}/device/uevent").read()
+            desc = open(f"{sysdir}/device/report_descriptor", "rb").read()
+        except OSError:
+            continue
+        if f":{WOOTING_VID}:" not in uevent:
+            continue
+        dev = "/dev/" + os.path.basename(sysdir)
+        if desc.startswith(bytes.fromhex("0655ff")):
+            yield dev, 3, desc
+        elif desc.startswith(bytes.fromhex("063713")):
+            yield dev, 2, desc
+
+
+def feature(fd, version, command):
+    head = bytes([1, 0xD1]) if version == 3 else bytes([0, 0xD0])
+    buf = bytearray(head + bytes([0xDA, command, 0, 0, 0, 0]))
+    fcntl.ioctl(fd, hidiocsfeature(len(buf)), buf)
+    if select.select([fd], [], [], 1.0)[0]:
+        os.read(fd, 4096)
+
+
+def wooting(dark):
+    for dev, version, desc in wooting_nodes():
+        try:
+            fd = os.open(dev, os.O_RDWR)
+        except OSError as e:
+            print(f"wooting: {dev}: {e}", file=sys.stderr)
+            continue
+        try:
+            if not dark:
+                feature(fd, version, RESET_ALL)
+                continue
+            feature(fd, version, COLOR_INIT)
+            if version == 3:
+                fits = {r: n for r, n in output_reports(desc).items() if n >= 3 + MATRIX_BYTES}
+                rid = min(fits, key=fits.get)
+                os.write(fd, bytes([rid, 0xD1, 0xDA, RAW_COLORS]).ljust(1 + fits[rid], b"\0"))
+            elif b"\x96" in desc:
+                os.write(fd, bytes([0, 0xD0, 0xDA, RAW_COLORS]).ljust(257, b"\0"))
+            else:
+                body = bytes([0xD0, 0xDA, RAW_COLORS]).ljust(256, b"\0")
+                for i in range(4):
+                    os.write(fd, b"\0" + body[i * 64:(i + 1) * 64])
+        except OSError as e:
+            print(f"wooting: {dev}: {e}", file=sys.stderr)
+        finally:
+            os.close(fd)
+
+
+def board_node():
+    for sysdir in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
+        try:
+            if BOARD_ID in open(f"{sysdir}/device/uevent").read():
+                return "/dev/" + os.path.basename(sysdir)
+        except OSError:
+            pass
+    return None
+
+
+def board_tx(fd, command, zone, payload=b""):
+    buf = bytearray(65)
+    buf[1], buf[3] = command, zone
+    buf[4:4 + len(payload)] = payload
+    os.write(fd, bytes(buf))
+    if not select.select([fd], [], [], 1.0)[0]:
+        raise OSError("no reply from the LED controller")
+    return os.read(fd, 64)
+
+
+def board(dark):
+    if dark == os.path.exists(SAVED):
+        return
+    dev = board_node()
+    if not dev:
+        return
+    fd = os.open(dev, os.O_RDWR)
+    try:
+        if dark:
+            present = board_tx(fd, READ_HEADER, 1)[4]
+            zones = {}
+            for zone in range(8):
+                if present >> zone & 1:
+                    zones[zone] = board_tx(fd, READ_ZONE, zone)[4:9].hex()
+            if not any(int(z[:2], 16) for z in zones.values()):
+                return
+            with open(SAVED + ".tmp", "w") as f:
+                json.dump(zones, f)
+            os.replace(SAVED + ".tmp", SAVED)
+            for zone, cfg in zones.items():
+                board_tx(fd, SET_ZONE, zone, b"\0" + bytes.fromhex(cfg)[1:] + b"\xff")
+        else:
+            for zone, cfg in json.load(open(SAVED)).items():
+                board_tx(fd, SET_ZONE, int(zone), bytes.fromhex(cfg) + b"\xff")
+            os.remove(SAVED)
+    finally:
+        os.close(fd)
+
+
+def run(dark):
+    for part in (wooting, board):
+        try:
+            part(dark)
+        except (OSError, ValueError) as e:
+            print(f"{part.__name__}: {e}", file=sys.stderr)
+
+
+def main():
+    action = sys.argv[1] if len(sys.argv) > 1 else ""
+    if action not in ("off", "on"):
+        sys.exit("usage: rgb-screens off|on")
+    os.makedirs(STATE, exist_ok=True)
+    with open(LOCK, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        run(action == "off")
+
+
+if __name__ == "__main__":
+    main()

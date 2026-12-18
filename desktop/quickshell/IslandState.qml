@@ -148,6 +148,7 @@ Singleton {
         // face: the tool takes the card itself instead of a sheet over the hub
         { id: "apps",     glyph: "\u{f003b}", name: I18n.t("Apps"), face: "AppsTool.qml" },
         { id: "themes",   glyph: "\u{f03d8}", name: I18n.t("Themes"), face: "ThemesTool.qml", height: 420 },
+        { id: "emoji",    glyph: "\u{f01f5}", name: I18n.t("Emoji"), face: "EmojiTool.qml", height: 460 },
         { id: "capture",  glyph: "\u{f0d19}", name: I18n.t("Capture") },
         { id: "timer",    glyph: "\u{f051b}", name: I18n.t("Timer") },
         { id: "call",     glyph: "\u{f03f6}", name: I18n.t("Call"), needs: "call" },
@@ -978,6 +979,12 @@ Singleton {
     signal wallpapersRequested(string theme)
     function openWallpapers(theme) { root.wallpapersRequested(theme); }
 
+    // A tool asking the card to pin or unpin itself. The emoji keyboard pins
+    // on its first pick: a pinned card drops its focus grab, so the keyboard
+    // goes back to the window the emoji is typed into, and stays open for the
+    // next one.
+    signal pinRequested(bool on)
+
     function setCcLayout(lay) { prefs.ccLayout = lay; }
     function setCcColumns(n) { prefs.ccColumns = Math.max(5, Math.min(9, n)); }
     function resetCcLayout() { prefs.ccLayout = []; }
@@ -1073,6 +1080,16 @@ Singleton {
         // from one; until now cancelling meant opening the tool and clicking.
         function timerpause(): void { root.timerToggle(); }
         function timerreset(): void { root.timerReset(); }
+        // Alarms: `alarm 07:30` adds a one-shot alarm; stop/snooze act on
+        // the one ringing.
+        function alarm(hhmm: string): string {
+            const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+            if (!m || +m[1] > 23 || +m[2] > 59) return "usage: alarm HH:MM";
+            root.alarmAdd(+m[1], +m[2], "", []);
+            return "alarm set for " + root.alarmHm(+m[1], +m[2]);
+        }
+        function alarmstop(): void { root.alarmStop(); }
+        function alarmsnooze(): void { root.alarmSnooze(); }
         function idle(mode: string): void {
             if (mode === "cycle") root.cycleIdleMode(); else root.setIdleMode(mode);
         }
@@ -2567,6 +2584,8 @@ Singleton {
     // pointer or key input arrived for screenOffSecs; the screens go dark
     // unless audio plays or a window inhibits idle (idle-media-guard), in
     // which case it asks again every 30 s. Any input wakes them.
+    // Case and keyboard lighting follow the screens: rgb-screens saves the
+    // OpenRGB state and darkens everything, then puts it back on wake.
     property bool screensDark: false
     property bool screenIsIdle: false
     // An IdleMonitor keeps the timeout it was created with and ignores later
@@ -2593,6 +2612,7 @@ Singleton {
         if (root.screensDark) {
             root.screensDark = false;
             Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "on" })']);
+            Quickshell.execDetached(["@HOME@/.local/bin/rgb-screens", "on"]);
         }
     }
     Process {
@@ -2603,6 +2623,7 @@ Singleton {
             if (code !== 0) { screenRetry.restart(); return; }
             root.screensDark = true;
             Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "off" })']);
+            Quickshell.execDetached(["@HOME@/.local/bin/rgb-screens", "off"]);
         }
     }
     Timer { id: screenRetry; interval: 30000; onTriggered: if (root.screenIsIdle) screenGuard.running = true }
@@ -2692,6 +2713,8 @@ Singleton {
         btIdsProc.running = true;
         kbRead.running = true;
         idleGet.running = true;
+        // A shell that died while the screens were dark left the lights off.
+        Quickshell.execDetached(["@HOME@/.local/bin/rgb-screens", "on"]);
         // Follows the restored mode rather than forcing it off: a saved
         // "on" must survive the shell starting, and everything else still
         // normalises, which is what covers a shell that died mid-game.
@@ -3592,6 +3615,7 @@ Singleton {
             progress: root.timerProgress,
             action: function () {
                 root.timerAlarmStop();
+                root.clockTab = "timer";
                 root.toggleTool("timer", root.toolScreen);
             },
             // The right-click action. Optional like `action` is, so a capsule
@@ -3604,5 +3628,279 @@ Singleton {
     onTimerLeftChanged: root.syncTimer()
     onTimerRunningChanged: root.syncTimer()
     onTimerTotalChanged: root.syncTimer()
+
+    // ── alarms ────────────────────────────────────────────────────
+    // The phone's Clock app keeps alarms and the timer side by side, and so
+    // does the card: same tool, an Alarm | Timer switch on top. Alarms are a
+    // decision about the machine rather than this run of the shell, so they
+    // live in a file of their own; the ringing and snooze state is in-process
+    // like the timer's anchor, which is all a hot-reload needs.
+    //
+    // Each alarm is { id, h, m, label, days, on }; days holds Date.getDay()
+    // numbers (0 = Sunday), empty for a one-shot alarm that switches itself
+    // off after ringing, the way the phone does it.
+    property bool alarmsReady: false
+    FileView {
+        id: alarmsFile
+        path: "@HOME@/.local/state/quickshell/alarms.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onAdapterUpdated: if (root.alarmsReady) writeAdapter()
+        onLoaded: root.alarmsReady = true
+        onLoadFailed: (error) => {
+            root.alarmsReady = true;
+            if (error === FileViewError.FileNotFound) writeAdapter();
+        }
+        JsonAdapter {
+            id: alarmStore
+            property var alarms: []
+        }
+    }
+    readonly property var alarms: alarmStore.alarms || []
+
+    PersistentProperties {
+        id: alm
+        reloadableId: "islandAlarm"
+        // Which face the clock tool shows, "alarm" or "timer".
+        property string tab: "timer"
+        property string ringId: ""
+        property string ringLabel: ""
+        property int ringH: 0
+        property int ringM: 0
+        property string snoozeId: ""
+        property string snoozeLabel: ""
+        property int snoozeH: 0
+        property int snoozeM: 0
+        property real snoozeUntil: 0
+        property real lastCheck: 0
+        property string notifId: ""
+    }
+    property alias clockTab: alm.tab
+    readonly property int alarmSnoozeMins: 9
+    readonly property bool alarmRinging: alm.ringId !== ""
+    readonly property bool alarmSnoozed: alm.snoozeUntil > 0
+    readonly property string alarmRingLabel: alm.ringLabel
+    readonly property string alarmRingText: root.alarmHm(alm.ringH, alm.ringM)
+    readonly property string alarmSnoozeText: root.alarmHm(alm.snoozeH, alm.snoozeM)
+    readonly property int alarmSnoozeLeft:
+        alm.snoozeUntil > 0 ? Math.max(0, Math.round((alm.snoozeUntil - root.alarmNow) / 1000)) : 0
+    property real alarmNow: Date.now()
+
+    function alarmHm(h, m) { return ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2); }
+
+    // The first moment after `from` this alarm would ring, as a Date.
+    function alarmNextFire(a, from) {
+        const base = new Date(from);
+        for (let d = 0; d <= 7; d++) {
+            const c = new Date(base.getFullYear(), base.getMonth(), base.getDate() + d, a.h, a.m, 0, 0);
+            if (c.getTime() <= from) continue;
+            if (!a.days || a.days.length === 0 || a.days.indexOf(c.getDay()) >= 0) return c;
+        }
+        return null;
+    }
+
+    // The soonest enabled alarm, for "next alarm in …" lines.
+    readonly property var alarmNext: {
+        const now = root.alarmNow;
+        let best = null;
+        for (const a of root.alarms) {
+            if (!a.on) continue;
+            const f = root.alarmNextFire(a, now);
+            if (f && (!best || f.getTime() < best.at)) best = { at: f.getTime(), alarm: a };
+        }
+        return best;
+    }
+    function alarmInText(ms) {
+        const mins = Math.max(1, Math.ceil(ms / 60000));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h >= 24) return I18n.t("%1d %2h").arg(Math.floor(h / 24)).arg(h % 24);
+        if (h > 0) return I18n.t("%1h %2m").arg(h).arg(m);
+        return I18n.t("%1m").arg(m);
+    }
+
+    readonly property var alarmDayOrder: [1, 2, 3, 4, 5, 6, 0]
+    function alarmDayShort(d) {
+        return [I18n.t("Su"), I18n.t("Mo"), I18n.t("Tu"), I18n.t("We"),
+                I18n.t("Th"), I18n.t("Fr"), I18n.t("Sa")][d];
+    }
+    function alarmRepeatText(days) {
+        if (!days || days.length === 0) return "";
+        const s = days.slice().sort().join(",");
+        if (days.length === 7) return I18n.t("Every day");
+        if (s === "1,2,3,4,5") return I18n.t("Weekdays");
+        if (s === "0,6") return I18n.t("Weekends");
+        return root.alarmDayOrder.filter(d => days.indexOf(d) >= 0)
+                   .map(d => root.alarmDayShort(d)).join(" ");
+    }
+
+    function alarmFind(id) {
+        for (const a of root.alarms) if (a.id === id) return a;
+        return null;
+    }
+    // Whole-array writes: the adapter only notices a new value, not an
+    // element changed in place.
+    function alarmSave(a) {
+        const list = root.alarms.filter(x => x.id !== a.id);
+        list.push(a);
+        list.sort((x, y) => (x.h * 60 + x.m) - (y.h * 60 + y.m));
+        alarmStore.alarms = list;
+    }
+    function alarmAdd(h, m, label, days) {
+        const a = { id: Date.now().toString(36), h: h, m: m,
+                    label: label || "", days: days || [], on: true };
+        root.alarmSave(a);
+        return a;
+    }
+    function alarmUpdate(id, fields) {
+        const a = root.alarmFind(id);
+        if (!a) return;
+        const n = {};
+        for (const k in a) n[k] = a[k];
+        for (const k in fields) n[k] = fields[k];
+        root.alarmSave(n);
+    }
+    function alarmSetOn(id, on) {
+        root.alarmUpdate(id, { on: on });
+        if (!on && alm.snoozeId === id) root.alarmClearSnooze();
+    }
+    function alarmDelete(id) {
+        alarmStore.alarms = root.alarms.filter(x => x.id !== id);
+        if (alm.snoozeId === id) root.alarmClearSnooze();
+        if (alm.ringId === id) root.alarmStop();
+    }
+
+    function alarmFire(a) {
+        alm.ringId = a.id;
+        alm.ringLabel = a.label || "";
+        alm.ringH = a.h;
+        alm.ringM = a.m;
+        alm.tab = "alarm";
+        if (!a.days || a.days.length === 0) root.alarmUpdate(a.id, { on: false });
+        alarmRingProc.running = true;
+        alm.notifId = "";
+        alarmNotify.command = ["notify-send", "-a", "alarm", "-u", "critical",
+            "-i", "alarm-symbolic", "-p", "--wait",
+            "-A", "snooze=" + I18n.t("Snooze"), "-A", "stop=" + I18n.t("Stop"),
+            I18n.t("Alarm") + " " + root.alarmHm(a.h, a.m),
+            a.label || I18n.t("Alarm")];
+        alarmNotify.running = true;
+    }
+    function alarmClearSnooze() {
+        alm.snoozeId = "";
+        alm.snoozeUntil = 0;
+    }
+    function alarmEndRing() {
+        alm.ringId = "";
+        alarmRingProc.running = false;
+        if (alm.notifId !== "")
+            Quickshell.execDetached(["gdbus", "call", "--session",
+                "--dest", "org.freedesktop.Notifications",
+                "--object-path", "/org/freedesktop/Notifications",
+                "--method", "org.freedesktop.Notifications.CloseNotification", alm.notifId]);
+        alm.notifId = "";
+        alarmNotify.running = false;
+    }
+    function alarmStop() {
+        root.alarmClearSnooze();
+        root.alarmEndRing();
+    }
+    function alarmSnooze() {
+        if (!root.alarmRinging) return;
+        alm.snoozeId = alm.ringId;
+        alm.snoozeLabel = alm.ringLabel;
+        alm.snoozeH = alm.ringH;
+        alm.snoozeM = alm.ringM;
+        alm.snoozeUntil = Date.now() + root.alarmSnoozeMins * 60000;
+        root.alarmEndRing();
+    }
+
+    Process {
+        id: alarmRingProc
+        command: ["bash", "@HOME@/.config/quickshell/scripts/alarm.sh",
+                  "alarm-clock-elapsed", "loop", "900"]
+        // Rings for fifteen minutes and then gives up, like the phone; a ring
+        // that ran out on its own counts as stopped.
+        onExited: if (alm.ringId !== "") root.alarmStop()
+    }
+    Process {
+        id: alarmNotify
+        stdout: SplitParser {
+            onRead: (line) => {
+                const v = line.trim();
+                if (/^\d+$/.test(v)) alm.notifId = v;
+                else if (v === "snooze") root.alarmSnooze();
+                else if (v === "stop") root.alarmStop();
+            }
+        }
+    }
+
+    // Checked against the wall clock every second, from the last check to
+    // now, so an alarm that fell inside a suspend still rings on wake. One
+    // missed by more than half an hour is let go rather than rung late.
+    function alarmCheck() {
+        const now = Date.now();
+        root.alarmNow = now;
+        const from = alm.lastCheck > 0 && alm.lastCheck < now ? alm.lastCheck : now - 1000;
+        alm.lastCheck = now;
+        if (alm.snoozeUntil > 0 && now >= alm.snoozeUntil) {
+            const s = { id: alm.snoozeId, label: alm.snoozeLabel, h: alm.snoozeH, m: alm.snoozeM, days: [1] };
+            root.alarmClearSnooze();
+            root.alarmEndRing();
+            root.alarmFire(s);
+            return;
+        }
+        if (root.alarmRinging || !root.alarmsReady) return;
+        for (const a of root.alarms) {
+            if (!a.on) continue;
+            const f = root.alarmNextFire(a, from);
+            if (!f || f.getTime() > now) continue;
+            if (now - f.getTime() > 30 * 60000) {
+                if (!a.days || a.days.length === 0) root.alarmUpdate(a.id, { on: false });
+                continue;
+            }
+            root.alarmFire(a);
+            return;
+        }
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: root.alarmCheck()
+    }
+
+    function syncAlarm() {
+        if (root.alarmRinging) {
+            root.publish("alarm", {
+                slot: "trail",
+                priority: 60,
+                title: root.alarmRingText,
+                sub: root.alarmRingLabel,
+                glyph: "\u{f0020}",
+                tone: "warn",
+                alert: true,
+                progress: -1,
+                action: function () { root.clockTab = "alarm"; root.openTool("timer", root.toolScreen); },
+                secondary: function () { root.alarmStop(); }
+            });
+        } else if (root.alarmSnoozed) {
+            root.publish("alarm", {
+                slot: "trail",
+                priority: 45,
+                title: root.timerFmt(root.alarmSnoozeLeft),
+                glyph: "\u{f0020}",
+                tone: "muted",
+                progress: 1 - root.alarmSnoozeLeft / (root.alarmSnoozeMins * 60),
+                action: function () { root.clockTab = "alarm"; root.openTool("timer", root.toolScreen); },
+                secondary: function () { root.alarmStop(); }
+            });
+        } else root.retract("alarm");
+    }
+    onAlarmRingingChanged: root.syncAlarm()
+    onAlarmSnoozedChanged: root.syncAlarm()
+    onAlarmSnoozeLeftChanged: if (root.alarmSnoozed) root.syncAlarm()
 
 }
