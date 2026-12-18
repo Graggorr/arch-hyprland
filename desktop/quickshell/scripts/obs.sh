@@ -5,7 +5,7 @@
 # toggle launches OBS to the tray when it is not running: the websocket only
 # exists while OBS does, so the first press is "start OBS", and the recording
 # starts once it answers. Recordings land wherever the active OBS profile
-# points (currently /mnt/ssd512/Videos/Obs) — this never sets the path.
+# points (currently /mnt/hdd/Videos/Obs) — this never sets the path.
 set -u
 
 WS="$HOME/.config/quickshell/scripts/obs-ws.py"

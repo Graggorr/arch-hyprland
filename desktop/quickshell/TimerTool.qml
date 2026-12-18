@@ -26,7 +26,7 @@ Item {
     property real donePulse: 0
 
     SequentialAnimation {
-        running: root.done
+        running: root.done || IslandState.alarmRinging
         loops: Animation.Infinite
         alwaysRunToEnd: true
         onStopped: root.donePulse = 0
@@ -147,6 +147,508 @@ Item {
             }
         }
     }
+
+    // ── alarms ────────────────────────────────────────────────────
+    // "" = the list, "new" = a new alarm, anything else = the id being edited.
+    property string editId: ""
+    property var editDays: []
+
+    function startEdit(a) {
+        if (a) {
+            editHour.setValue(a.h);
+            editMin.setValue(a.m);
+            labelField.text = a.label || "";
+            root.editDays = (a.days || []).slice();
+            root.editId = a.id;
+        } else {
+            const now = new Date();
+            editHour.setValue(now.getHours());
+            editMin.setValue(now.getMinutes());
+            labelField.text = "";
+            root.editDays = [];
+            root.editId = "new";
+        }
+    }
+    function saveEdit() {
+        const h = editHour.value, m = editMin.value;
+        const label = labelField.text.trim();
+        if (root.editId === "new") IslandState.alarmAdd(h, m, label, root.editDays);
+        else IslandState.alarmUpdate(root.editId, { h: h, m: m, label: label,
+                                                    days: root.editDays, on: true });
+        root.editId = "";
+    }
+    function toggleDay(d) {
+        const i = root.editDays.indexOf(d);
+        const n = root.editDays.slice();
+        if (i >= 0) n.splice(i, 1); else n.push(d);
+        root.editDays = n;
+    }
+
+    component ClockButton: Rectangle {
+        id: btn
+        property var theme
+        property string label: ""
+        property string glyph: ""
+        property color tint: theme ? theme.fg : "#e0e3e8"
+        property bool strong: false
+        signal clicked()
+        width: 104; height: 34
+        radius: 17
+        color: Qt.alpha(btn.tint, btnHover.hovered ? (btn.strong ? 0.38 : 0.16)
+                                                   : (btn.strong ? 0.22 : 0.07))
+        border.width: btn.strong ? 1 : 0
+        border.color: Qt.alpha(btn.tint, 0.5)
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Row {
+            anchors.centerIn: parent
+            spacing: 6
+            Text {
+                visible: btn.glyph !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: btn.glyph
+                color: btn.tint
+                font.family: btn.theme ? btn.theme.fontMono : "monospace"
+                font.pixelSize: 13
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: btn.label
+                color: btn.tint
+                font.family: btn.theme ? btn.theme.fontSans : "sans"
+                font.pixelSize: IslandState.ts(12)
+                font.weight: Font.DemiBold
+            }
+        }
+        HoverHandler { id: btnHover; cursorShape: Qt.PointingHandCursor }
+        MouseArea { anchors.fill: parent; onClicked: btn.clicked() }
+    }
+
+    // ── Alarm | Timer ─────────────────────────────────────────────
+    Rectangle {
+        id: tabs
+        anchors.top: parent.top
+        anchors.topMargin: 6
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 224; height: 30
+        radius: 15
+        color: Qt.alpha(root.theme.fg, 0.07)
+
+        Rectangle {
+            y: 2
+            x: IslandState.clockTab === "alarm" ? 2 : parent.width / 2 + 2
+            width: parent.width / 2 - 4; height: parent.height - 4
+            radius: height / 2
+            color: Qt.alpha(root.theme.fg, 0.14)
+            Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        }
+
+        Row {
+            anchors.fill: parent
+            Repeater {
+                model: [
+                    { id: "alarm", label: I18n.t("Alarm"), glyph: "\u{f0020}" },
+                    { id: "timer", label: I18n.t("Timer"), glyph: "\u{f051b}" }
+                ]
+                Item {
+                    id: tab
+                    required property var modelData
+                    readonly property bool sel: IslandState.clockTab === tab.modelData.id
+                    // A tab with something live behind it says so, so a
+                    // ringing alarm is never hidden behind the timer face.
+                    readonly property bool live: tab.modelData.id === "alarm"
+                        ? (IslandState.alarmRinging || IslandState.alarmSnoozed)
+                        : IslandState.timerTotal > 0
+                    width: tabs.width / 2; height: tabs.height
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tab.modelData.glyph
+                            color: tab.live ? root.theme.tertiary
+                                 : (tab.sel ? root.theme.fg : root.theme.muted)
+                            font.family: root.theme.fontMono
+                            font.pixelSize: 13
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tab.modelData.label
+                            color: tab.sel ? root.theme.fg : root.theme.muted
+                            font.family: root.theme.fontSans
+                            font.pixelSize: IslandState.ts(12)
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: IslandState.clockTab = tab.modelData.id
+                    }
+                }
+            }
+        }
+    }
+
+    Item {
+        id: alarmPane
+        anchors.fill: parent
+        anchors.topMargin: 46
+        visible: IslandState.clockTab === "alarm"
+
+        // ── ringing ───────────────────────────────────────────────
+        Column {
+            anchors.centerIn: parent
+            spacing: 14
+            visible: IslandState.alarmRinging
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "\u{f0020}"
+                color: root.theme.tertiary
+                scale: 1 + 0.12 * root.donePulse
+                rotation: 10 * Math.sin(root.donePulse * Math.PI * 2)
+                font.family: root.theme.fontMono
+                font.pixelSize: 40
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: IslandState.alarmRingText
+                color: root.theme.fg
+                font.family: root.theme.fontClock
+                font.features: root.theme.clockFeatures
+                font.pixelSize: 56
+                font.weight: Font.Black
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: IslandState.alarmRingLabel || I18n.t("Alarm")
+                color: Qt.alpha(root.theme.muted, 0.95)
+                font.family: root.theme.fontSans
+                font.pixelSize: IslandState.ts(13)
+                font.weight: Font.DemiBold
+            }
+            Item { width: 1; height: 4 }
+            ClockButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                theme: root.theme
+                width: 216
+                strong: true
+                tint: root.theme.tertiary
+                glyph: "\u{f04b2}"
+                label: I18n.t("Snooze %1m").arg(IslandState.alarmSnoozeMins)
+                onClicked: IslandState.alarmSnooze()
+            }
+            ClockButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                theme: root.theme
+                width: 216
+                glyph: "\u{f04db}"
+                label: I18n.t("Stop")
+                onClicked: IslandState.alarmStop()
+            }
+        }
+
+        // ── list ──────────────────────────────────────────────────
+        Item {
+            anchors.fill: parent
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            anchors.bottomMargin: 8
+            visible: !IslandState.alarmRinging && root.editId === ""
+
+            Item {
+                id: listHead
+                width: parent.width
+                height: 30
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: IslandState.alarmNext
+                        ? I18n.t("Next alarm in %1").arg(
+                              IslandState.alarmInText(IslandState.alarmNext.at - IslandState.alarmNow))
+                        : I18n.t("No alarms on")
+                    color: Qt.alpha(root.theme.muted, 0.9)
+                    font.family: root.theme.fontSans
+                    font.pixelSize: IslandState.ts(11)
+                    font.weight: Font.DemiBold
+                }
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 30; height: 30; radius: 15
+                    color: Qt.alpha(root.theme.tertiary, addHover.hovered ? 0.38 : 0.2)
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Text {
+                        anchors.centerIn: parent
+                        text: "\u{f0415}"
+                        color: root.theme.tertiary
+                        font.family: root.theme.fontMono
+                        font.pixelSize: 16
+                    }
+                    HoverHandler { id: addHover; cursorShape: Qt.PointingHandCursor }
+                    MouseArea { anchors.fill: parent; onClicked: root.startEdit(null) }
+                }
+            }
+
+            Rectangle {
+                id: snoozeBar
+                anchors.top: listHead.bottom
+                anchors.topMargin: 6
+                width: parent.width
+                height: IslandState.alarmSnoozed ? 38 : 0
+                visible: IslandState.alarmSnoozed
+                radius: 12
+                color: Qt.alpha(root.theme.tertiary, 0.14)
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "\u{f04b2}"
+                        color: root.theme.tertiary
+                        font.family: root.theme.fontMono
+                        font.pixelSize: 14
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: I18n.t("%1 snoozed · rings in %2")
+                                  .arg(IslandState.alarmSnoozeText)
+                                  .arg(IslandState.timerFmt(IslandState.alarmSnoozeLeft))
+                        color: root.theme.fg
+                        font.family: root.theme.fontSans
+                        font.pixelSize: IslandState.ts(12)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                ClockButton {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    theme: root.theme
+                    width: 70; height: 30
+                    label: I18n.t("Stop")
+                    onClicked: IslandState.alarmStop()
+                }
+            }
+
+            ListView {
+                id: alarmList
+                anchors.top: snoozeBar.bottom
+                anchors.topMargin: 6
+                anchors.bottom: parent.bottom
+                width: parent.width
+                clip: true
+                spacing: 2
+                boundsBehavior: Flickable.StopAtBounds
+                // Held back until the theme has arrived, for the same reason
+                // the wheels resolve theirs on the view.
+                model: root.theme ? IslandState.alarms : []
+
+                delegate: Item {
+                    id: row
+                    required property var modelData
+                    width: alarmList.width
+                    height: 62
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 12
+                        color: rowHover.hovered ? Qt.alpha(root.theme.fg, 0.07) : "transparent"
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                    }
+                    Column {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.right: rowSwitch.left
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 0
+                        Text {
+                            text: IslandState.alarmHm(row.modelData.h, row.modelData.m)
+                            color: row.modelData.on ? root.theme.fg : Qt.alpha(root.theme.muted, 0.6)
+                            font.family: root.theme.fontClock
+                            font.features: root.theme.clockFeatures
+                            font.pixelSize: 30
+                            font.weight: Font.Black
+                        }
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: [row.modelData.label || I18n.t("Alarm"),
+                                   IslandState.alarmRepeatText(row.modelData.days)]
+                                  .filter(x => x !== "").join(", ")
+                            color: Qt.alpha(root.theme.muted, row.modelData.on ? 0.95 : 0.55)
+                            font.family: root.theme.fontSans
+                            font.pixelSize: IslandState.ts(11)
+                        }
+                    }
+                    HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.startEdit(row.modelData)
+                    }
+                    ToggleSwitch {
+                        id: rowSwitch
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        theme: root.theme
+                        checked: row.modelData.on
+                        onToggled: IslandState.alarmSetOn(row.modelData.id, !row.modelData.on)
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        height: 1
+                        color: Qt.alpha(root.theme.fg, 0.06)
+                    }
+                }
+            }
+
+            Column {
+                anchors.centerIn: alarmList
+                spacing: 6
+                visible: IslandState.alarms.length === 0
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "\u{f0020}"
+                    color: Qt.alpha(root.theme.muted, 0.5)
+                    font.family: root.theme.fontMono
+                    font.pixelSize: 34
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: I18n.t("No alarms yet · + adds one")
+                    color: Qt.alpha(root.theme.muted, 0.8)
+                    font.family: root.theme.fontSans
+                    font.pixelSize: IslandState.ts(12)
+                }
+            }
+        }
+
+        // ── editor ────────────────────────────────────────────────
+        Column {
+            anchors.centerIn: parent
+            spacing: 12
+            visible: !IslandState.alarmRinging && root.editId !== ""
+
+            Item {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 200
+                height: editHour.height
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width
+                    height: editHour.rowH
+                    radius: 10
+                    color: Qt.alpha(root.theme.fg, 0.08)
+                }
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 14
+                    Wheel { id: editHour; theme: root.theme; count: 24 }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: ":"
+                        color: root.theme.fg
+                        font.family: root.theme.fontClock
+                        font.pixelSize: 21
+                        font.weight: Font.Black
+                    }
+                    Wheel { id: editMin; theme: root.theme; count: 60 }
+                }
+            }
+
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 6
+                Repeater {
+                    model: IslandState.alarmDayOrder
+                    Rectangle {
+                        id: chip
+                        required property int modelData
+                        readonly property bool sel: root.editDays.indexOf(chip.modelData) >= 0
+                        width: 34; height: 30; radius: 15
+                        color: chip.sel ? Qt.alpha(root.theme.tertiary, dayHover.hovered ? 0.42 : 0.3)
+                                        : Qt.alpha(root.theme.fg, dayHover.hovered ? 0.14 : 0.07)
+                        border.width: chip.sel ? 1 : 0
+                        border.color: Qt.alpha(root.theme.tertiary, 0.5)
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Text {
+                            anchors.centerIn: parent
+                            text: IslandState.alarmDayShort(chip.modelData)
+                            color: chip.sel ? root.theme.tertiary : root.theme.muted
+                            font.family: root.theme.fontSans
+                            font.pixelSize: IslandState.ts(11)
+                            font.weight: Font.DemiBold
+                        }
+                        HoverHandler { id: dayHover; cursorShape: Qt.PointingHandCursor }
+                        MouseArea { anchors.fill: parent; onClicked: root.toggleDay(chip.modelData) }
+                    }
+                }
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.editDays.length === 0 ? I18n.t("Rings once")
+                    : I18n.t("Repeats: %1").arg(IslandState.alarmRepeatText(root.editDays))
+                color: Qt.alpha(root.theme.muted, 0.85)
+                font.family: root.theme.fontSans
+                font.pixelSize: IslandState.ts(10)
+            }
+
+            ComposerField {
+                id: labelField
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 280
+                theme: root.theme
+                placeholder: I18n.t("Label")
+                onSubmitted: root.saveEdit()
+                onCancelled: root.editId = ""
+            }
+
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 8
+                ClockButton {
+                    theme: root.theme
+                    width: 86
+                    label: I18n.t("Cancel")
+                    onClicked: root.editId = ""
+                }
+                ClockButton {
+                    visible: root.editId !== "new"
+                    theme: root.theme
+                    width: 86
+                    tint: root.theme.error
+                    label: I18n.t("Delete")
+                    onClicked: { IslandState.alarmDelete(root.editId); root.editId = ""; }
+                }
+                ClockButton {
+                    theme: root.theme
+                    width: 86
+                    strong: true
+                    tint: root.theme.tertiary
+                    label: I18n.t("Save")
+                    onClicked: root.saveEdit()
+                }
+            }
+        }
+    }
+
+    Item {
+        id: timerPane
+        anchors.fill: parent
+        anchors.topMargin: 46
+        visible: IslandState.clockTab === "timer"
 
     // ── picker face ───────────────────────────────────────────────
     Column {
@@ -469,5 +971,6 @@ Item {
                 }
             }
         }
+    }
     }
 }

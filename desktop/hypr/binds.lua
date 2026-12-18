@@ -99,10 +99,12 @@ return function(ctx)
             { id = "apps.launcher2",   keys = "SUPER + CTRL + Return", label = "App launcher (second key)",                   action = exec(launcher) },
             { id = "apps.rofi",        keys = "SUPER + SHIFT + space", label = "App launcher (rofi fallback)",                action = exec("pkill rofi || rofi -show drun -i") },
             { id = "apps.clipboard",   keys = "SUPER + V",             label = "Clipboard history (copies and pastes)",       action = exec(bin .. "/clipboard-paste-picker.sh") },
+            { id = "apps.emoji",       keys = "SUPER + period",        label = "Emoji keyboard (types into the focused window)", action = exec("qs ipc call island toggle emoji") },
             { id = "apps.mixer",       keys = "SUPER + CTRL + V",      label = "Volume mixer (" .. ctx.volumeManager .. ")",  action = exec(ctx.volumeManager) },
         }},
         { "Shell", {
             { id = "shell.settings",   keys = "SUPER + S",             label = "Settings",                                   action = exec("qs ipc call settings toggle") },
+            { id = "shell.overview",   keys = "SUPER + Tab",           label = "Workspace overview (all workspaces)",        action = exec("qs ipc call overview toggle") },
             { id = "shell.cheatsheet", keys = "SUPER + slash",         label = "Shortcut cheatsheet",                        action = exec("qs ipc call island toggle keys") },
             { id = "shell.notifs",     keys = "SUPER + SHIFT + N",     label = "Notification panel",                         action = exec("qs ipc call notifications toggle") },
             { id = "shell.silent",     keys = "SUPER + Home",          label = "Silent mode (do not disturb) on/off",        action = exec("qs ipc call notifications dnd") },

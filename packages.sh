@@ -101,10 +101,12 @@ PKG_BASE=(
     ttf-liberation
     noto-fonts
     noto-fonts-emoji
+    wtype
     noto-fonts-cjk
 )
 
 PKG_BASE_AUR=(
+    ttf-apple-emoji
     brave-bin
     spotify
     claude-desktop

@@ -914,6 +914,13 @@ PopupWindow {
         function onComposeRequested(iso) { root.composeRequested(iso); }
     }
 
+    Connections {
+        target: IslandState
+        function onPinRequested(on) {
+            if (root.openHere && root.pinned !== on) root.setPinned(on);
+        }
+    }
+
     // The hyprland focus grab spans both windows, so a click on the stacked
     // panel never reads as "clicked away" and Esc lands wherever the keyboard
     // is. Both handlers close the card, so the key behaves the same wherever

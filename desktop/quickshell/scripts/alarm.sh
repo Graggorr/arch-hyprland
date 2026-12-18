@@ -2,6 +2,8 @@
 set -u
 
 id="${1:-alarm-clock-elapsed}"
+mode="${2:-once}"
+limit="${3:-900}"
 file="/usr/share/sounds/freedesktop/stereo/${id}.oga"
 
 child=0
@@ -13,15 +15,25 @@ play() {
     wait "$child"
 }
 
-if command -v canberra-gtk-play >/dev/null 2>&1; then
-    play canberra-gtk-play -i "$id" && exit 0
+ring() {
+    if command -v canberra-gtk-play >/dev/null 2>&1; then
+        play canberra-gtk-play -i "$id" && return 0
+    fi
+    [ -r "$file" ] || return 1
+    for player in paplay pw-play; do
+        command -v "$player" >/dev/null 2>&1 || continue
+        play "$player" "$file" && return 0
+    done
+    return 1
+}
+
+if [ "$mode" != loop ]; then
+    ring
+    exit 0
 fi
 
-[ -r "$file" ] || exit 0
-
-for player in paplay pw-play; do
-    command -v "$player" >/dev/null 2>&1 || continue
-    play "$player" "$file" && exit 0
+end=$((SECONDS + limit))
+while [ "$SECONDS" -lt "$end" ]; do
+    ring || sleep 2
 done
-
 exit 0

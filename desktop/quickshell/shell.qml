@@ -205,6 +205,10 @@ ShellRoot {
     PolkitPrompt {
         theme: root.themeFor(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
     }
+    // Super+Tab: every workspace of every monitor, with live windows.
+    Overview {
+        themeFor: name => root.themeFor(name)
+    }
     LockScreen {
         id: lockScreen
         theme: root.theme
