@@ -25,13 +25,16 @@ Item {
     // Every monitor's card owns a hub; only the one actually showing polls,
     // or opening the card on one screen runs every script once per monitor.
     property bool active: IslandState.cardOpen
+    // A desktop widget: one control drawn alone, edge to edge, from the
+    // layout handed in rather than the hub's own (DesktopWidgets.qml).
+    property var single: null
 
     // ── grid metrics ──────────────────────────────────────────────
-    readonly property int columns: IslandState.cfg.ccColumns
+    readonly property int columns: root.single ? root.single.w : IslandState.cfg.ccColumns
     readonly property real gap: 10
     // Even the editor keeps a sliver of margin: the selection ring draws 3px
     // outside a face, and a ring clipped by the host's edge reads as broken.
-    readonly property real margin: root.edit ? 8 : 18
+    readonly property real margin: root.single ? 0 : root.edit ? 8 : 18
     readonly property real cell:
         (width - margin * 2 - gap * (columns - 1)) / columns
     readonly property real pitch: cell + gap
@@ -226,6 +229,8 @@ Item {
     }
 
     readonly property var placed: {
+        if (root.single)
+            return root.sanitize([{ id: root.single.id, x: 0, y: 0, w: root.single.w, h: root.single.h }], root.columns);
         const raw = (IslandState.cfg.ccLayout && IslandState.cfg.ccLayout.length > 0)
                     ? IslandState.cfg.ccLayout : root.defaultLayout();
         return root.sanitize(raw, root.columns);
@@ -563,7 +568,7 @@ Item {
     // phone's own behaviour.
     Rectangle {
         id: callBanner
-        visible: !root.edit && IslandState.inCall
+        visible: !root.edit && !root.single && IslandState.inCall
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right

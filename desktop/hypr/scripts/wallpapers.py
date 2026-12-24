@@ -307,17 +307,42 @@ def swww_running():
     return False
 
 
+LOG_FILE = os.path.join(HOME, ".local/state/wallpapers.log")
+
+
+def log(msg):
+    import time
+    try:
+        os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+        with open(LOG_FILE, "a") as f:
+            f.write(time.strftime("%F %T ") + msg + "\n")
+    except OSError:
+        pass
+
+
+def swww_ready():
+    return subprocess.run(["swww", "query"], stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL).returncode == 0
+
+
 def swww_ensure():
     import time
-    if swww_running():
-        return
-    subprocess.Popen(["swww-daemon"], stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
-                     start_new_session=True)
-    for _ in range(30):
+    if swww_ready():
+        return True
+    if not swww_running():
+        r = subprocess.run(["systemctl", "--user", "start", "awww-daemon.service"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        if r.returncode != 0:
+            log(f"systemctl start awww-daemon failed: {r.stderr.strip()}; spawning directly")
+            subprocess.Popen(["swww-daemon"], stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                             start_new_session=True)
+    for _ in range(50):
         time.sleep(0.2)
-        if swww_running():
-            return
+        if swww_ready():
+            return True
+    log("awww daemon not answering after 10s")
+    return False
 
 
 def swww_apply(output, path, animate=True):
@@ -328,8 +353,13 @@ def swww_apply(output, path, animate=True):
                 "--transition-duration", "1.5", "--transition-fps", "60"]
     else:
         cmd += ["--transition-type", "none"]
-    subprocess.run(cmd, check=False,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for attempt in range(3):
+        r = subprocess.run(cmd, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.PIPE, text=True)
+        if r.returncode == 0:
+            return
+        log(f"swww img {output} attempt {attempt + 1} failed: {r.stderr.strip()}")
+        swww_ensure()
 
 
 def source_image(entry):
@@ -786,7 +816,15 @@ def cmd_random(arg):
 
 
 def cmd_restore():
+    import time
     mons = monitors()
+    for _ in range(20):
+        if mons:
+            break
+        time.sleep(0.5)
+        mons = monitors()
+    if not mons:
+        log("restore: no monitors reported by hyprctl after 10s")
     state = load_state()
     if not state:
         return

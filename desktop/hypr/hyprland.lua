@@ -78,6 +78,35 @@ hl.config({
     },
 })
 
+-- Desktop widgets move with Super held and a left drag. While the pointer
+-- rests on a widget the shell calls shell_widget_hover(true): the
+-- Super+left-drag window bind steps aside so the click reaches the widget,
+-- and the shell hears when Super goes down and up. Keycodes are XKB.
+do
+    local SUPER = { [133] = true, [134] = true }
+    local down, over_widget, super_sent = {}, false, false
+    local function tell_super(on)
+        if super_sent == on then return end
+        super_sent = on
+        hl.dispatch(hl.dsp.exec_cmd("qs ipc call widgets hold " .. tostring(on)))
+    end
+    _G.shell_widget_hover = function(on)
+        over_widget = on
+        for _, b in ipairs(_G.shell_win_drag or {}) do b:set_enabled(not on) end
+        if on and next(down) then tell_super(true) end
+    end
+    hl.on("input.keyboard.key", function(keycode, _, state)
+        if not SUPER[keycode] then return end
+        if state == 1 then
+            down[keycode] = true
+            if over_widget then tell_super(true) end
+        elseif state == 0 then
+            down[keycode] = nil
+            if not next(down) then tell_super(false) end
+        end
+    end)
+end
+
 local okColors, colors = pcall(require, "colors")
 if not okColors or type(colors) ~= "table" then colors = {} end
 local borderActive1  = colors.border_active1  or "rgba(ffb599ee)"
@@ -193,6 +222,33 @@ hl.window_rule({
     center = true,
     size   = { 700, 600 },
 })
+-- The shell's Settings app. Every Quickshell toplevel reports class
+-- org.quickshell, so the title narrows it; the size is capped so it fits
+-- small screens.
+hl.window_rule({
+    name   = "quickshell-settings",
+    match  = { class = "^(org\\.quickshell)$", title = "^(Settings)$" },
+    float  = true,
+    center = true,
+    size   = { "min(1160, monitor_w*0.9)", "min(960, monitor_h*0.9)" },
+})
+-- Flameshot's editor asks for fullscreen, and a second fullscreen window on a
+-- workspace strips the maximized/fullscreen state from the one already there.
+-- Floating it over the monitor at full size, with the fullscreen request
+-- suppressed, draws the same overlay without touching the window underneath.
+hl.window_rule({
+    name           = "flameshot-editor",
+    match          = { class = "^(flameshot)$", title = "^(flameshot)$" },
+    float          = true,
+    pin            = true,
+    move           = "0 0",
+    size           = "monitor_w monitor_h",
+    suppress_event = "fullscreen maximize fullscreenoutput",
+    no_anim        = true,
+    border_size    = 0,
+    rounding       = 0,
+    no_shadow      = true,
+})
 
 -- ── Workspaces ────────────────────────────────────────────────
 --   1 Web · 2 Chat · 3 Music · 4 Files · 5 Games · 6-9 spare
@@ -219,6 +275,9 @@ hl.window_rule({ name = "ws5-steam",   match = { class = "^(steam)$" },   worksp
 -- rectangle across the screen. 0.25 must stay below every alpha in
 -- Theme.qml that is meant to frost — scrimOpacity 0.35 is the lowest.
 hl.layer_rule({ name = "quickshell-blur", match = { namespace = "quickshell" }, blur = true, ignore_alpha = 0.25 })
+-- Desktop widgets (Settings → Widgets) frost the wallpaper under their cards;
+-- their opacity slider stops at 0.35 to stay above this ignore_alpha.
+hl.layer_rule({ name = "widgets-blur",    match = { namespace = "^quickshell-widgets$" }, blur = true, ignore_alpha = 0.3 })
 hl.layer_rule({ name = "rofi-blur",       match = { namespace = "rofi" },       blur = true, ignore_alpha = 0.25 })
 
 -- Discord keeps rendering while it is off-screen, so Alt+P can stream from
