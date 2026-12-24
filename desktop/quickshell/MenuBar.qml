@@ -39,6 +39,43 @@ Item {
     readonly property real band: IslandState.barBand
     readonly property real islandLeft: root.island
         ? root.island.x - (IslandState.notch ? 14 : 0) : root.width / 2
+    readonly property real islandRight: root.island
+        ? root.island.x + root.island.width + (IslandState.notch ? 14 : 0) : root.width / 2
+
+    // ── keeping clear of the island ────────────────────────────────
+    // Items with free text (app, call, media) are elastic: each publishes
+    // its uncut width (natural) and how much of it may go (slack). When a
+    // side is too long for its half of the bar, the elastic items give way,
+    // the one nearest the island first. Only uncut widths are read here, so
+    // a cut never feeds back into itself.
+    readonly property int islandGap: 12
+    readonly property real leftRoom: Math.max(0, root.islandLeft - root.islandGap)
+    readonly property real rightRoom: Math.max(0, root.width - root.islandRight - root.islandGap)
+    readonly property var cuts: Object.assign(
+        root.cutsFor(leftRep, leftRep.rev, root.leftRoom, true),
+        root.cutsFor(rightRep, rightRep.rev, root.rightRoom, false))
+    function cutsFor(rep, rev, room, islandLast) {
+        const out = {}, elastic = [];
+        let over = IslandState.cfg.barMargin - room, shown = 0;
+        for (let i = 0; i < rep.count; i++) {
+            const l = rep.itemAt(i);
+            if (!l || !root.present(l.modelData)) continue;
+            shown++;
+            if (l.item && l.item.natural !== undefined) {
+                over += l.item.natural;
+                elastic.push(l);
+            } else over += l.width;
+        }
+        over += Math.max(0, shown - 1) * IslandState.cfg.barSpacing;
+        if (islandLast) elastic.reverse();
+        for (const l of elastic) {
+            if (over <= 0) break;
+            const cut = Math.min(over, l.item.slack);
+            out[l.modelData] = cut;
+            over -= cut;
+        }
+        return out;
+    }
 
     height: root.band
 
@@ -559,6 +596,8 @@ Item {
         id: appC
         Row {
             spacing: 0
+            readonly property real natural: appLbl.implicitWidth + root.pad * 2
+            readonly property real slack: Math.max(0, appLbl.implicitWidth - 40)
             Slot {
                 id: appSlot
                 anchors.verticalCenter: parent.verticalCenter
@@ -566,6 +605,9 @@ Item {
                 onClicked: root.toggleMenu("app", appSlot)
                 onEntered: root.slideMenu("app", appSlot)
                 Label {
+                    id: appLbl
+                    width: implicitWidth - (root.cuts.app || 0)
+                    elide: Text.ElideRight
                     text: root.appName
                     font.weight: Font.Bold
                     opacity: root.focused === null || root.focusedHere ? 1 : 0.55
@@ -615,6 +657,9 @@ Item {
         id: callC
         Slot {
             id: cSlot
+            readonly property real natural: cBadge.width + 8 + cName.implicitWidth + 8 + cTime.implicitWidth
+                + (IslandState.cfg.liveBars ? 8 + cWave.width : 0) + root.pad * 2
+            readonly property real slack: Math.max(0, cName.implicitWidth - 40)
             readonly property bool hushed: IslandState.callMuted || IslandState.callDeafened
             active: root.isOpen("call")
             onClicked: (b) => {
@@ -646,6 +691,9 @@ Item {
                     }
                 }
                 Label {
+                    id: cName
+                    width: implicitWidth - (root.cuts.call || 0)
+                    elide: Text.ElideRight
                     textFormat: Text.PlainText
                     text: IslandState.dcInVoice && IslandState.callApp && IslandState.callApp.id === "discord"
                           && IslandState.dcChannel !== ""
@@ -654,11 +702,13 @@ Item {
                     color: Qt.alpha(root.theme.fg, 0.65)
                 }
                 Label {
+                    id: cTime
                     text: IslandState.timerFmt(IslandState.callSecs)
                     font.features: { "tnum": 1 }
                     color: cSlot.hushed ? root.theme.error : root.theme.fg
                 }
                 CallWave {
+                    id: cWave
                     anchors.verticalCenter: parent.verticalCenter
                     visible: IslandState.cfg.liveBars
                     width: 56; height: 20
@@ -757,6 +807,16 @@ Item {
         Slot {
             id: mSlot
             readonly property var pl: IslandState.player
+            // The names share what is left once the cover and bars have
+            // theirs; the song keeps at least 60% of it, so a long artist
+            // cannot push the title out.
+            readonly property real names: mArtist.implicitWidth + mTitle.implicitWidth
+            readonly property real natural: mCover.width + 8 + (mArtist.text !== "" ? 16 + mDot.implicitWidth : 0)
+                + names + 8 + mBars.width + root.pad * 2
+            readonly property real slack: Math.max(0, names - 80)
+            readonly property real nameRoom: names - (root.cuts.media || 0)
+            readonly property real titleW: Math.min(mTitle.implicitWidth,
+                Math.max(nameRoom - mArtist.implicitWidth, nameRoom * 0.6))
             // Only while something is actually playing: a paused or stopped
             // player leaves the bar.
             visible: IslandState.mediaPlaying
@@ -773,6 +833,7 @@ Item {
                 // Cover, artist, song, then the live bars — a size up from
                 // the other items, since it is the bar's one moving piece.
                 ClippingRectangle {
+                    id: mCover
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(root.band - 6, 24); height: width; radius: 6
                     color: Qt.alpha(root.theme.muted, 0.22)
@@ -784,21 +845,29 @@ Item {
                         asynchronous: true
                     }
                 }
-                // The whole artist and song, never cut.
+                // The whole artist and song, cut only to stay clear of the
+                // island.
                 Label {
+                    id: mArtist
                     visible: text !== ""
+                    width: Math.min(implicitWidth, mSlot.nameRoom - mSlot.titleW)
+                    elide: Text.ElideRight
                     textFormat: Text.PlainText
                     text: mSlot.pl ? (mSlot.pl.trackArtist || "") : ""
                     color: Qt.alpha(root.theme.fg, 0.65)
                     font.pixelSize: IslandState.ts(root.fontPx)
                 }
                 Label {
+                    id: mDot
                     visible: mSlot.pl !== null && !!mSlot.pl.trackArtist
                     text: "·"
                     color: Qt.alpha(root.theme.fg, 0.45)
                     font.pixelSize: IslandState.ts(root.fontPx)
                 }
                 Label {
+                    id: mTitle
+                    width: mSlot.titleW
+                    elide: Text.ElideRight
                     textFormat: Text.PlainText
                     text: mSlot.pl ? (mSlot.pl.trackTitle || "") : ""
                     font.weight: Font.DemiBold
@@ -807,6 +876,7 @@ Item {
                 // The bars stay up the whole time the track is shown; in a quiet
                 // passage they just lie flat.
                 MiniBars {
+                    id: mBars
                     anchors.verticalCenter: parent.verticalCenter
                     width: 52; height: 22
                     vals: IslandState.wavVals
@@ -1460,51 +1530,183 @@ Item {
     }
 
 
-    Row {
-        id: left
-        anchors.left: parent.left
-        anchors.leftMargin: IslandState.cfg.barMargin
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: IslandState.cfg.barSpacing
-        Repeater {
-            id: leftRep
-            model: IslandState.barLeft
-            Loader {
-                required property var modelData
-                readonly property string uid: modelData
-                anchors.verticalCenter: parent.verticalCenter
-                // A hidden item (no track playing, no Bluetooth adapter)
-                // takes no room: Row only skips children that are invisible.
-                visible: root.present(modelData)
-                sourceComponent: root.comp(modelData)
-                HoverHandler {
-                    enabled: !root.inSurface && root.tipIds.indexOf(parent.modelData) >= 0
-                    onHoveredChanged: root.hoverTip(hovered ? parent : null, parent.modelData)
+    // ── dragging ──────────────────────────────────────────────────
+    // Any item can be carried along the bar, across the island too. A line
+    // marks the slot it would take; letting go away from the bar cancels.
+    // The order is the one Settings → Menu bar edits, so both stay in step.
+    property string dragId: ""
+    property Item dragItem: null
+    property real dragGrab: 0
+    property int dropIndex: -1
+    property real dropX: 0
+    function startDrag(item, id, grab) {
+        root.closeMenus();
+        root.hideTip();
+        root.dragItem = item;
+        root.dragGrab = grab;
+        root.dropIndex = -1;
+        ghost.x = item.mapToItem(root, 0, 0).x;
+        root.dragId = id;
+    }
+    function moveDrag(item, pos) {
+        if (root.dragId === "") return;
+        const p = item.mapToItem(root, pos.x, pos.y);
+        ghost.x = Math.max(0, Math.min(root.width - ghost.width, p.x - root.dragGrab));
+        if (p.y < -30 || p.y > root.band + 40) { root.dropIndex = -1; return; }
+        const onLeft = p.x < (root.islandLeft + root.islandRight) / 2;
+        const rep = onLeft ? leftRep : rightRep;
+        const order = IslandState.barOrder.filter(n => n !== root.dragId);
+        const half = IslandState.cfg.barSpacing / 2;
+        let last = null;
+        for (let i = 0; i < rep.count; i++) {
+            const it = rep.itemAt(i);
+            if (!it || !it.visible || it.modelData === root.dragId) continue;
+            const x = it.mapToItem(root, 0, 0).x;
+            if (x + it.width / 2 > p.x) {
+                root.dropIndex = order.indexOf(it.modelData);
+                root.dropX = x - half;
+                return;
+            }
+            last = x + it.width + half;
+        }
+        root.dropIndex = onLeft ? order.indexOf("notch") : order.length;
+        root.dropX = last !== null ? last : onLeft ? IslandState.cfg.barMargin : root.width - IslandState.cfg.barMargin;
+    }
+    function endDrag() {
+        const id = root.dragId, to = root.dropIndex;
+        root.dragId = "";
+        root.dragItem = null;
+        root.dropIndex = -1;
+        // Later: the new order rebuilds the items, the dragged one included,
+        // and its handler is still on the stack here.
+        if (id !== "" && to >= 0 && to !== IslandState.barOrder.indexOf(id))
+            Qt.callLater(() => IslandState.placeBarUnit(id, to));
+    }
+
+    // Each side is boxed off at the island's edge: past what the elastic
+    // items can give, it is clipped there rather than run underneath.
+    Item {
+        width: root.leftRoom
+        height: parent.height
+        clip: true
+        Row {
+            id: left
+            anchors.left: parent.left
+            anchors.leftMargin: IslandState.cfg.barMargin
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: IslandState.cfg.barSpacing
+            Repeater {
+                id: leftRep
+                property int rev: 0
+                onItemAdded: rev++
+                onItemRemoved: { rev++; root.dragId = ""; }
+                model: IslandState.barLeft
+                Loader {
+                    required property var modelData
+                    readonly property string uid: modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    // A hidden item (no track playing, no Bluetooth adapter)
+                    // takes no room: Row only skips children that are invisible.
+                    visible: root.present(modelData)
+                    sourceComponent: root.comp(modelData)
+                    opacity: root.dragId === modelData ? 0.3 : 1
+                    // Clicks still land on the item; past the threshold this
+                    // takes the press over from it, so a drag never clicks.
+                    DragHandler {
+                        target: null
+                        enabled: !root.inSurface
+                        dragThreshold: 8
+                        cursorShape: Qt.ClosedHandCursor
+                        onActiveChanged: {
+                            if (active) root.startDrag(parent, parent.modelData, centroid.pressPosition.x);
+                            else root.endDrag();
+                        }
+                        onCentroidChanged: if (active) root.moveDrag(parent, centroid.position)
+                    }
+                    HoverHandler {
+                        enabled: !root.inSurface && root.tipIds.indexOf(parent.modelData) >= 0
+                        onHoveredChanged: root.hoverTip(hovered ? parent : null, parent.modelData)
+                    }
                 }
             }
         }
     }
 
-    Row {
-        id: right
+    Item {
         anchors.right: parent.right
-        anchors.rightMargin: IslandState.cfg.barMargin
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: IslandState.cfg.barSpacing
-        Repeater {
-            model: IslandState.barRight
-            Loader {
-                required property var modelData
-                anchors.verticalCenter: parent.verticalCenter
-                // A hidden item (no track playing, no Bluetooth adapter)
-                // takes no room: Row only skips children that are invisible.
-                visible: root.present(modelData)
-                sourceComponent: root.comp(modelData)
-                HoverHandler {
-                    enabled: !root.inSurface && root.tipIds.indexOf(parent.modelData) >= 0
-                    onHoveredChanged: root.hoverTip(hovered ? parent : null, parent.modelData)
+        width: root.rightRoom
+        height: parent.height
+        clip: true
+        Row {
+            id: right
+            anchors.right: parent.right
+            anchors.rightMargin: IslandState.cfg.barMargin
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: IslandState.cfg.barSpacing
+            Repeater {
+                id: rightRep
+                property int rev: 0
+                onItemAdded: rev++
+                onItemRemoved: { rev++; root.dragId = ""; }
+                model: IslandState.barRight
+                Loader {
+                    required property var modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    // A hidden item (no track playing, no Bluetooth adapter)
+                    // takes no room: Row only skips children that are invisible.
+                    visible: root.present(modelData)
+                    sourceComponent: root.comp(modelData)
+                    opacity: root.dragId === modelData ? 0.3 : 1
+                    // Clicks still land on the item; past the threshold this
+                    // takes the press over from it, so a drag never clicks.
+                    DragHandler {
+                        target: null
+                        enabled: !root.inSurface
+                        dragThreshold: 8
+                        cursorShape: Qt.ClosedHandCursor
+                        onActiveChanged: {
+                            if (active) root.startDrag(parent, parent.modelData, centroid.pressPosition.x);
+                            else root.endDrag();
+                        }
+                        onCentroidChanged: if (active) root.moveDrag(parent, centroid.position)
+                    }
+                    HoverHandler {
+                        enabled: !root.inSurface && root.tipIds.indexOf(parent.modelData) >= 0
+                        onHoveredChanged: root.hoverTip(hovered ? parent : null, parent.modelData)
+                    }
                 }
             }
+        }
+    }
+
+    // What is being carried, and where it would land.
+    Rectangle {
+        visible: root.dragId !== "" && root.dropIndex >= 0
+        z: 1
+        x: Math.max(0, Math.min(root.width - width, root.dropX - width / 2))
+        anchors.verticalCenter: parent.verticalCenter
+        width: 2
+        height: root.band - 10
+        radius: 1
+        color: root.theme.accent
+    }
+    Rectangle {
+        id: ghost
+        visible: root.dragId !== ""
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.dragItem ? root.dragItem.width : 0
+        height: root.dragItem ? root.dragItem.height : 0
+        radius: 7
+        color: Qt.alpha(root.theme.islandBg, 0.9)
+        opacity: root.dropIndex >= 0 ? 1 : 0.5
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Qt.alpha(root.theme.fg, 0.14)
+        }
+        ShaderEffectSource {
+            anchors.fill: parent
+            sourceItem: root.dragItem
         }
     }
 }
