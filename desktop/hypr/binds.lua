@@ -205,7 +205,9 @@ return function(ctx)
 
     local function bindAll(keys, action, opts)
         local list = type(action) == "table" and action[1] ~= nil and action or { action }
-        for _, a in ipairs(list) do hl.bind(keys, a, opts) end
+        local handles = {}
+        for _, a in ipairs(list) do handles[#handles + 1] = hl.bind(keys, a, opts) end
+        return handles
     end
 
     local manifest = {}
@@ -231,7 +233,8 @@ return function(ctx)
                     bindAll(chord(value, "mouse_down"), hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace (scroll)" })
                     bindAll(chord(value, "mouse_up"),   hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace (scroll)" })
                 elseif b.mouse then
-                    bindAll(chord(value, b.mouse), b.action, opts)
+                    local handles = bindAll(chord(value, b.mouse), b.action, opts)
+                    if b.id == "win.drag" then _G.shell_win_drag = handles end
                 end
 
                 local suffix = ""

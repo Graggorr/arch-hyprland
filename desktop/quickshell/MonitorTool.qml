@@ -10,7 +10,7 @@ Item {
 
     property var theme
 
-    readonly property real preferredHeight: 360
+    readonly property real preferredHeight: 396
 
     // Settings → Monitoring shows this panel too; it sets `live` so the
     // readings run there as well.
@@ -39,6 +39,7 @@ Item {
         { label: "Memory",  cmd: root.wb + "mem.sh",              ms: 5000 },
         { label: "Disk /",  cmd: root.wb + "disk.sh / \u{f02ca}", ms: 30000 },
         { label: "Home",    cmd: root.wb + "disk.sh /home \u{f02dc}", ms: 30000 },
+        { label: "HDD",     cmd: root.wb + "disk.sh /mnt/hdd \u{f0a0}", ms: 30000 },
         // Empty text is this script's healthy state — made explicit here,
         // where a blank tile would read as broken rather than as calm.
         { label: "Services", cmd: root.wb + "failed-units.sh",     ms: 30000,

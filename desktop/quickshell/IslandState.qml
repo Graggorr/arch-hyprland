@@ -322,6 +322,7 @@ Singleton {
             property bool revealSeconds: true
             property bool revealUtc: true
             property bool revealWeather: true
+            property bool revealVolume: true
             property bool revealWorkspaces: true
             property bool revealDate: true
             // The same four, kept on the resting pill instead of only on
@@ -331,6 +332,7 @@ Singleton {
             property bool alwaysSeconds: false
             property bool alwaysUtc: false
             property bool alwaysWeather: false
+            property bool alwaysVolume: true
             property bool alwaysWorkspaces: false
             // The date line under the clock was always there before it
             // became a reveal, so both of its prefs start on.
@@ -341,11 +343,13 @@ Singleton {
             onAlwaysSecondsChanged: if (alwaysSeconds) revealSeconds = true
             onAlwaysUtcChanged: if (alwaysUtc) revealUtc = true
             onAlwaysWeatherChanged: if (alwaysWeather) revealWeather = true
+            onAlwaysVolumeChanged: if (alwaysVolume) revealVolume = true
             onAlwaysWorkspacesChanged: if (alwaysWorkspaces) revealWorkspaces = true
             onAlwaysDateChanged: if (alwaysDate) revealDate = true
             onRevealSecondsChanged: if (!revealSeconds) alwaysSeconds = false
             onRevealUtcChanged: if (!revealUtc) alwaysUtc = false
             onRevealWeatherChanged: if (!revealWeather) alwaysWeather = false
+            onRevealVolumeChanged: if (!revealVolume) alwaysVolume = false
             onRevealWorkspacesChanged: if (!revealWorkspaces) alwaysWorkspaces = false
             onRevealDateChanged: if (!revealDate) alwaysDate = false
             property real islandOpacity: 0.92
@@ -372,6 +376,13 @@ Singleton {
             property int stationFlowMax: 2400
             property int stationCapacityWh: 2048
             property bool dock: true
+            // Desktop widgets: {id, screen, x, y, w, h}, x/y the top-left as a
+            // fraction of the monitor, w/h in widget cells. Placed and moved
+            // only in Settings → Widgets; the desktop draws them below windows.
+            property var desktopWidgets: []
+            property bool widgetsOn: true
+            property int widgetCell: 76
+            property real widgetOpacity: 0.55
             // The dock's pinned apps, as desktop entry ids in display order.
             // Shared by every monitor's dock, edited by dragging on the dock.
             property var dockPinned: []
@@ -443,22 +454,26 @@ Singleton {
             property bool revealSeconds: true
             property bool revealUtc: false
             property bool revealWeather: true
+            property bool revealVolume: true
             property bool revealWorkspaces: true
             property bool revealDate: true
             property bool alwaysSeconds: false
             property bool alwaysUtc: false
             property bool alwaysWeather: false
+            property bool alwaysVolume: true
             property bool alwaysWorkspaces: false
             property bool alwaysDate: false
             property bool clock24h: false
             onAlwaysSecondsChanged: if (alwaysSeconds) revealSeconds = true
             onAlwaysUtcChanged: if (alwaysUtc) revealUtc = true
             onAlwaysWeatherChanged: if (alwaysWeather) revealWeather = true
+            onAlwaysVolumeChanged: if (alwaysVolume) revealVolume = true
             onAlwaysWorkspacesChanged: if (alwaysWorkspaces) revealWorkspaces = true
             onAlwaysDateChanged: if (alwaysDate) revealDate = true
             onRevealSecondsChanged: if (!revealSeconds) alwaysSeconds = false
             onRevealUtcChanged: if (!revealUtc) alwaysUtc = false
             onRevealWeatherChanged: if (!revealWeather) alwaysWeather = false
+            onRevealVolumeChanged: if (!revealVolume) alwaysVolume = false
             onRevealWorkspacesChanged: if (!revealWorkspaces) alwaysWorkspaces = false
             onRevealDateChanged: if (!revealDate) alwaysDate = false
             property real islandOpacity: 1.0
@@ -527,6 +542,7 @@ Singleton {
         { id: "status", name: I18n.t("Status"),     glyph: "\u{f01d8}", hint: I18n.t("Mic, camera, DND, unread, layout, load") },
         { id: "wx",     name: I18n.t("Weather"),    glyph: "\u{f0595}", hint: I18n.t("Weather icon and temperature") },
         { id: "cond",   name: I18n.t("Conditions"), glyph: "\u{f058e}", hint: I18n.t("City, conditions, humidity, wind") },
+        { id: "vol",    name: I18n.t("Volume"),     glyph: "\u{f057e}", hint: I18n.t("Volume icon and level · click opens Settings → Sound · scroll changes it · right-click mutes") },
         { id: "live",   name: I18n.t("Live bars"),  glyph: "\u{f147d}", hint: I18n.t("Music bars, or the call waveform") }
     ]
     readonly property var pillDefault: root.pillUnits.map(u => u.id)
@@ -716,8 +732,8 @@ Singleton {
     readonly property var perModeKeys: [
         "statusCircle", "airpodsCircle", "phoneCircle", "controllerCircle", "stationCircle", "mouseCircle", "topTray", "menuBar",
         "artStyle", "liveBars", "pillLayout", "pillHidden",
-        "revealSeconds", "revealUtc", "revealWeather", "revealWorkspaces", "revealDate",
-        "alwaysSeconds", "alwaysUtc", "alwaysWeather", "alwaysWorkspaces", "alwaysDate",
+        "revealSeconds", "revealUtc", "revealWeather", "revealVolume", "revealWorkspaces", "revealDate",
+        "alwaysSeconds", "alwaysUtc", "alwaysWeather", "alwaysVolume", "alwaysWorkspaces", "alwaysDate",
         "clock24h",
         "islandOpacity",
         "pillHeight", "pillHeightExpanded", "edgeGap", "cardGap", "hoverLift",
@@ -888,6 +904,10 @@ Singleton {
         readonly property int stationCapacityWh: prefs.stationCapacityWh
         readonly property bool dock: prefs.dock
         readonly property var dockPinned: prefs.dockPinned
+        readonly property var desktopWidgets: prefs.desktopWidgets
+        readonly property bool widgetsOn: prefs.widgetsOn
+        readonly property int widgetCell: prefs.widgetCell
+        readonly property real widgetOpacity: prefs.widgetOpacity
         readonly property bool screenOff: prefs.screenOff
         readonly property int screenOffSecs: prefs.screenOffSecs
         // per mode
@@ -928,6 +948,8 @@ Singleton {
         readonly property bool revealSeconds: root.profile.revealSeconds
         readonly property bool revealUtc: root.profile.revealUtc
         readonly property bool revealWeather: root.profile.revealWeather
+        readonly property bool revealVolume: root.profile.revealVolume
+        readonly property bool alwaysVolume: root.profile.alwaysVolume
         readonly property bool revealWorkspaces: root.profile.revealWorkspaces
         readonly property bool revealDate: root.profile.revealDate
         readonly property bool alwaysSeconds: root.profile.alwaysSeconds
@@ -972,6 +994,13 @@ Singleton {
     // it without the singleton knowing the window exists.
     signal settingsRequested()
     function openSettings() { root.settingsRequested(); }
+    // Straight to one section of it (the pill's volume opens Sound).
+    signal settingsSectionRequested(string name)
+    function openSettingsAt(name) { root.settingsSectionRequested(name); }
+    // The default output, for the pill's volume unit.
+    readonly property var outSink: Pipewire.defaultAudioSink
+    readonly property var outAudio: root.outSink ? root.outSink.audio : null
+    PwObjectTracker { objects: root.outSink ? [root.outSink] : [] }
 
     // The theme carousel's Ctrl+B. The wallpaper browser is a window in
     // shell.qml too, and this seam replaces a `qs ipc` child process that
@@ -986,6 +1015,37 @@ Singleton {
     signal pinRequested(bool on)
 
     function setCcLayout(lay) { prefs.ccLayout = lay; }
+    // Super held while the pointer is on a desktop widget: hyprland.lua's
+    // key hook says so through the "widgets" IPC target, and only then.
+    property bool superHeld: false
+    // The monitors whose widget layer has the pointer on a widget. While
+    // there is one, the Super+left-drag window bind steps aside in Hyprland so the
+    // click reaches the widget.
+    property var widgetHoverOn: ({})
+    readonly property int widgetHovers: Object.keys(root.widgetHoverOn).length
+    function widgetHover(screen, on) {
+        const was = root.widgetHovers > 0;
+        const m = Object.assign({}, root.widgetHoverOn);
+        if (on) m[screen] = true; else delete m[screen];
+        root.widgetHoverOn = m;
+        const now = Object.keys(m).length > 0;
+        if (was !== now) root.tellWidgetHover(now);
+        if (!now) root.superHeld = false;
+    }
+    function tellWidgetHover(on) {
+        Quickshell.execDetached(["hyprctl", "eval",
+            "if _G.shell_widget_hover then _G.shell_widget_hover(" + on + ") end"]);
+    }
+    IpcHandler {
+        target: "widgets"
+        function hold(on: bool): void { root.superHeld = on; }
+        function state(): string { return JSON.stringify({ hold: root.superHeld, hovers: root.widgetHovers }); }
+    }
+    function setDesktopWidgets(list) {
+        prefs.desktopWidgets = list.map(w => ({ id: w.id, screen: w.screen, ws: w.ws || 0,
+            x: Math.max(0, Math.min(1, w.x)), y: Math.max(0, Math.min(1, w.y)),
+            w: Math.max(1, Math.min(12, Math.round(w.w))), h: Math.max(1, Math.min(12, Math.round(w.h))) }));
+    }
     function setCcColumns(n) { prefs.ccColumns = Math.max(5, Math.min(9, n)); }
     function resetCcLayout() { prefs.ccLayout = []; }
 
@@ -1732,6 +1792,7 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         running: root.cfg.statusLoad || (root.cfg.menuBar && root.barOrder.indexOf("monitor") >= 0)
+            || (root.cfg.widgetsOn && (root.cfg.desktopWidgets || []).some(w => w.id === "sys"))
         onTriggered: loadProc.running = true
         onRunningChanged: if (!running) { root.cpuPrev = null; root.cpuLoad = -1; root.gpuLoad = -1; root.memLoad = -1; }
     }
@@ -2713,6 +2774,8 @@ Singleton {
         btIdsProc.running = true;
         kbRead.running = true;
         idleGet.running = true;
+        // A shell that died while on a widget left the Super+drag window bind off.
+        root.tellWidgetHover(false);
         // A shell that died while the screens were dark left the lights off.
         Quickshell.execDetached(["@HOME@/.local/bin/rgb-screens", "on"]);
         // Follows the restored mode rather than forcing it off: a saved

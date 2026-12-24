@@ -174,6 +174,17 @@ ShellRoot {
         }
     }
 
+    // ── DESKTOP: widgets under the windows (Settings → Widgets) ────
+    Variants {
+        model: Quickshell.screens
+
+        DesktopWidgets {
+            required property var modelData
+            screen: modelData
+            theme: root.themeFor(modelData.name)
+        }
+    }
+
     // ── BOTTOM: dock of running apps ──────────────────────────────
     Variants {
         model: Quickshell.screens

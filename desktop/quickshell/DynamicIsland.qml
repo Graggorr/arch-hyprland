@@ -573,7 +573,7 @@ Item {
                 interval: 330
                 onTriggered: content.gliding = false
             }
-            readonly property var units: [wsSlot, artSeg, leadSeg, utcSeg, statusZone, wxSeg, condSeg, liveSeg]
+            readonly property var units: [wsSlot, artSeg, leadSeg, utcSeg, statusZone, wxSeg, condSeg, volSeg, liveSeg]
 
             function has(name) { return content.order.indexOf(name) >= 0; }
 
@@ -1503,6 +1503,92 @@ Item {
                             font.pixelSize: 17
                             font.weight: Font.Black
                         }
+                    }
+                }
+            }
+
+            // ── reveal: volume ────────────────────────────────────
+            // The default output's level. A click opens Settings → Sound,
+            // the wheel changes the level, right or middle click mutes.
+            Item {
+                id: volSeg
+                objectName: "vol"
+                anchors.verticalCenter: parent.verticalCenter
+                x: content.xOf("vol")
+                Behavior on x { enabled: content.gliding && !content.jumped.vol; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                readonly property bool flip: content.side.vol !== 1
+                readonly property var audio: IslandState.outAudio
+                readonly property bool muted: !audio || audio.muted
+                readonly property real pct: audio ? audio.volume * 100 : 0
+                height: volZone.implicitHeight
+                clip: true
+                visible: base > 0.5
+                readonly property bool shown:
+                    content.has("vol") && audio !== null && root.reveals("Volume")
+                readonly property bool elastic: true
+                readonly property real gain: content.grant("vol")
+                readonly property real natural: 16 + volIcon.implicitWidth + 6 + volPctRef.implicitWidth
+                property real base: shown ? natural : 0
+                width: base + gain
+                opacity: shown && !content.hiding.vol ? 1 : 0
+                Behavior on base { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+                Row {
+                    id: volZone
+                    anchors.left: parent.left
+                    spacing: 0
+                    layoutDirection: volSeg.flip ? Qt.RightToLeft : Qt.LeftToRight
+
+                    Item { width: 16; height: 1 }
+
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+
+                        Text {
+                            id: volIcon
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: volSeg.muted ? "\u{f075f}"
+                                : volSeg.pct >= 66 ? "\u{f057e}" : volSeg.pct >= 33 ? "\u{f0580}" : "\u{f057f}"
+                            color: volSeg.muted ? Qt.alpha(root.theme.fg, 0.5) : root.theme.primary
+                            font.family: root.theme.fontMono
+                            font.pixelSize: 22
+                        }
+                        Text {
+                            id: volPct
+                            anchors.verticalCenter: parent.verticalCenter
+                            // sized for "100" so the pill does not twitch per step
+                            width: volPctRef.implicitWidth
+                            horizontalAlignment: Text.AlignHCenter
+                            text: Math.round(volSeg.pct)
+                            color: volSeg.muted ? Qt.alpha(root.theme.fg, 0.5) : root.theme.fg
+                            font: volPctRef.font
+                        }
+                        Text {
+                            id: volPctRef
+                            visible: false
+                            text: "100"
+                            font.family: root.theme.fontClock
+                            font.features: root.theme.clockFeatures
+                            font.pixelSize: 17
+                            font.weight: Font.Black
+                        }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.LeftButton) IslandState.openSettingsAt("sound");
+                        else if (volSeg.audio) volSeg.audio.muted = !volSeg.audio.muted;
+                    }
+                    onWheel: (wheel) => {
+                        if (!volSeg.audio) return;
+                        const d = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
+                        volSeg.audio.volume = Math.max(0, Math.min(1, volSeg.audio.volume + d));
                     }
                 }
             }

@@ -190,6 +190,8 @@ Your changes are kept when the desktop updates.
 
 The desktop checks this repo for improvements every hour and applies them
 without touching your own changes. Apps update with the system (`yay -Syu`).
+The same check keeps Apple Color Emoji as the emoji font in every app: it
+installs the font into `~/.local/share/fonts` when the system has none.
 
 After a Hyprland upgrade the glass plugin has to be rebuilt. The hourly update
 does it when sudo needs no password; otherwise it sends a notification and

@@ -72,6 +72,8 @@ fi
 git -C "$REPO_ROOT" merge --quiet --ff-only '@{u}' \
     || fail "the repo clone in $REPO_ROOT has local changes and cannot fast-forward"
 
+"$REPO_ROOT/install-fonts.sh" || warn "emoji font not set up — trying again on the next run"
+
 HEAD_NOW="$(git -C "$REPO_ROOT" rev-parse HEAD)"
 APPLIED="$(cat "$STATE_DIR/applied" 2>/dev/null || true)"
 

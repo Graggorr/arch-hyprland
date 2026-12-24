@@ -23,8 +23,8 @@ FloatingWindow {
 
     title: I18n.t("Settings")
     visible: false
-    implicitWidth: 820
-    implicitHeight: 560
+    implicitWidth: 1160
+    implicitHeight: 960
     minimumSize: Qt.size(720, 480)
     color: "transparent"
 
@@ -46,6 +46,7 @@ FloatingWindow {
         { id: "tray",     glyph: "\u{f168e}", name: I18n.t("Tray"),           group: I18n.t("Top bar") },
         { id: "monitor",  glyph: "\u{f04c5}", name: I18n.t("Monitoring"),     group: I18n.t("Hardware") },
         { id: "dock",     glyph: "\u{f10a9}", name: I18n.t("Dock"),           group: I18n.t("Desktop") },
+        { id: "widgets",  glyph: "\u{f072b}", name: I18n.t("Widgets"),        group: I18n.t("Desktop") },
         { id: "gaps",     glyph: "\u{f1487}", name: I18n.t("Gaps"),           group: I18n.t("Desktop") },
         { id: "corners",  glyph: "\u{f0607}", name: I18n.t("Corners"),        group: I18n.t("Desktop") },
         { id: "type",     glyph: "\u{f0284}", name: I18n.t("Font"),           group: I18n.t("Desktop") },
@@ -83,7 +84,7 @@ FloatingWindow {
         for (let s = 0; s < root.sections.length; s++) {
             const id = root.sections[s].id;
             let keep = id === "cc" || id === "sound" || id === "keys" || id === "displays"
-                || id === "monitor" || id === "tray";
+                || id === "monitor" || id === "tray" || id === "widgets";
             for (let i = 0; !keep && i < root.registry.length; i++) {
                 const r = root.registry[i];
                 keep = r.section === id && !(r.notchOnly && !notch) && !(r.islandOnly && notch) && !(r.syncOnly && !IslandState.syncInstalled)
@@ -158,6 +159,11 @@ FloatingWindow {
         { section: "pill", type: "toggle", key: "alwaysWeather",
           label: I18n.t("Weather always visible"),
           desc: I18n.t("Icon and temperature; conditions stay on hover · also turns on hover") },
+        { section: "pill", type: "toggle", key: "revealVolume",
+          label: I18n.t("Volume on hover"),
+          desc: I18n.t("Icon and level · click opens Settings → Sound · off hides it everywhere") },
+        { section: "pill", type: "toggle", key: "alwaysVolume",
+          label: I18n.t("Volume always visible"), desc: I18n.t("Also turns on hover") },
         { section: "pill", type: "toggle", key: "revealWorkspaces",
           label: I18n.t("Workspaces on hover"), desc: I18n.t("Off hides them everywhere") },
         { section: "pill", type: "toggle", key: "alwaysWorkspaces",
@@ -315,6 +321,15 @@ FloatingWindow {
         { section: "type", type: "choice", key: "clockFont",
           label: I18n.t("Clock face"), desc: I18n.t("Pill and lock screen · display uses tabular figures so digits never shift"),
           choices: [ { id: "display", label: I18n.c("font", "Display"), font: root.theme.fontDisplay }, { id: "mono", label: I18n.t("Mono"), font: "JetBrainsMono Nerd Font" } ] },
+        { section: "widgets", type: "toggle", key: "widgetsOn",
+          label: I18n.t("Show desktop widgets"),
+          desc: I18n.t("On the wallpaper, under every window") },
+        { section: "widgets", type: "slider", key: "widgetCell",
+          label: I18n.t("Widget size"), desc: I18n.t("One cell of the widget grid"),
+          min: 56, max: 120, step: 2, fmt: "px" },
+        { section: "widgets", type: "slider", key: "widgetOpacity",
+          label: I18n.t("Widget background"), desc: I18n.t("How solid the frosted card behind each widget is"),
+          min: 0.35, max: 1.0, step: 0.01, fmt: "pct" },
         { section: "general", type: "toggle", key: "dock",
           label: I18n.t("Show dock"),
           desc: I18n.t("Pinned and running apps along the bottom of every monitor") },
@@ -399,18 +414,20 @@ FloatingWindow {
         function open(): void { root.open(); }
         function close(): void { root.close(); }
         // Straight to one section: general, pill, status, card, cc, behavior.
-        function section(name: string): void {
-            root.open();
-            let known = false;
-            for (let i = 0; i < root.shownSections.length; i++)
-                if (root.shownSections[i].id === name) known = true;
-            root.section = known ? name : "general";
-        }
+        function section(name: string): void { root.openSection(name); }
+    }
+    function openSection(name) {
+        root.open();
+        let known = false;
+        for (let i = 0; i < root.shownSections.length; i++)
+            if (root.shownSections[i].id === name) known = true;
+        root.section = known ? name : "general";
     }
 
     Connections {
         target: IslandState
         function onSettingsRequested() { root.open(); }
+        function onSettingsSectionRequested(name) { root.openSection(name); }
     }
 
     Item {
@@ -674,6 +691,15 @@ FloatingWindow {
                                 x: -18
                                 width: rowsCol.width + 36
                                 height: visible ? preferredHeight : 0
+                                theme: root.theme
+                            }
+
+                            // Widgets: the desktop in miniature heads the
+                            // section, above its preference rows.
+                            WidgetsEditor {
+                                visible: !root.searching && root.section === "widgets"
+                                width: rowsCol.width
+                                height: visible ? implicitHeight : 0
                                 theme: root.theme
                             }
 
